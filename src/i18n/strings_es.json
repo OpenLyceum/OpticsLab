@@ -230,6 +230,15 @@
     "currentDetailsPattern": "Elementos ópticos en el banco: {{count}}. {{selection}}",
     "selectedPattern": "Selección: {{name}}.",
     "noSelection": "Ningún elemento seleccionado.",
-    "selectedElement": "Elemento óptico"
+    "selectedElement": "Elemento óptico",
+    "responses": {
+      "elementAddedPattern": "{{name}} añadido al banco óptico.",
+      "elementRemovedPattern": "{{name}} eliminado del banco óptico.",
+      "elementSelectedPattern": "{{name}} seleccionado.",
+      "selectionCleared": "Selección borrada.",
+      "actionUndone": "Acción deshecha.",
+      "actionRedone": "Acción rehecha.",
+      "presetLoadedPattern": "Preajuste cargado: {{preset}}."
+    }
   }
 }

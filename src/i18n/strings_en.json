@@ -230,6 +230,15 @@
     "currentDetailsPattern": "Optical elements on the bench: {{count}}. {{selection}}",
     "selectedPattern": "Selected: {{name}}.",
     "noSelection": "No element selected.",
-    "selectedElement": "Optical element"
+    "selectedElement": "Optical element",
+    "responses": {
+      "elementAddedPattern": "{{name}} added to the optical bench.",
+      "elementRemovedPattern": "{{name}} removed from the optical bench.",
+      "elementSelectedPattern": "{{name}} selected.",
+      "selectionCleared": "Selection cleared.",
+      "actionUndone": "Action undone.",
+      "actionRedone": "Action redone.",
+      "presetLoadedPattern": "Loaded preset: {{preset}}."
+    }
   }
 }

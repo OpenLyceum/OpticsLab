@@ -230,6 +230,15 @@
     "currentDetailsPattern": "Éléments optiques sur le banc : {{count}}. {{selection}}",
     "selectedPattern": "Sélection : {{name}}.",
     "noSelection": "Aucun élément sélectionné.",
-    "selectedElement": "Élément optique"
+    "selectedElement": "Élément optique",
+    "responses": {
+      "elementAddedPattern": "{{name}} ajouté au banc optique.",
+      "elementRemovedPattern": "{{name}} retiré du banc optique.",
+      "elementSelectedPattern": "{{name}} sélectionné.",
+      "selectionCleared": "Sélection effacée.",
+      "actionUndone": "Action annulée.",
+      "actionRedone": "Action rétablie.",
+      "presetLoadedPattern": "Préréglage chargé : {{preset}}."
+    }
   }
 }

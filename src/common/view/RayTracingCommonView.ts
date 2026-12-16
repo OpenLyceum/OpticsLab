@@ -2,12 +2,13 @@ import { Property, stepTimer } from "scenerystack/axon";
 import { Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
-import { ModelViewTransform2 } from "scenerystack/phetcommon";
+import { ModelViewTransform2, StringUtils } from "scenerystack/phetcommon";
 import { HotkeyData, KeyboardListener, Node, Path } from "scenerystack/scenery";
 import { InfoButton, ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { type Carousel, FlatAppearanceStrategy, RoundPushButton } from "scenerystack/sun";
 import { Tandem } from "scenerystack/tandem";
+import { Utterance } from "scenerystack/utterance-queue";
 import { StringManager } from "../../i18n/StringManager.js";
 import OpticsLabColors from "../../OpticsLabColors.js";
 import { ACQUISITION_PASSES_PER_FRAME, PIXELS_PER_METER, RESET_BUTTON_MARGIN } from "../../OpticsLabConstants.js";
@@ -156,7 +157,14 @@ export class RayTracingCommonView extends ScreenView {
 
     this.model = model;
     const tandem = options?.tandem;
-    const uiStrings = StringManager.getInstance().getUIStrings();
+    const stringManager = StringManager.getInstance();
+    const uiStrings = stringManager.getUIStrings();
+    const a11yStrings = stringManager.getA11yStrings();
+    const getElementName = (element: OpticalElement): string =>
+      stringManager.getElementTypeNameProperty(element.type)?.value ?? a11yStrings.selectedElementStringProperty.value;
+    const elementChangeUtterance = new Utterance();
+    const selectionUtterance = new Utterance();
+    const historyUtterance = new Utterance();
 
     this.viewOptions = new ViewOptionsModel(tandem?.createTandem("viewOptions"));
     this.visibleProperty.link((visible) => {
@@ -301,7 +309,23 @@ export class RayTracingCommonView extends ScreenView {
 
       // Remove from model.
       model.scene.removeElement(element.id);
+      elementChangeUtterance.alert = StringUtils.fillIn(
+        a11yStrings.responses.elementRemovedPatternStringProperty.value,
+        {
+          name: getElementName(element),
+        },
+      );
+      this.addAccessibleContextResponse(elementChangeUtterance);
     };
+
+    this.selectedElementProperty.lazyLink((selected) => {
+      selectionUtterance.alert = selected
+        ? StringUtils.fillIn(a11yStrings.responses.elementSelectedPatternStringProperty.value, {
+            name: getElementName(selected),
+          })
+        : a11yStrings.responses.selectionClearedStringProperty;
+      this.addAccessibleContextResponse(selectionUtterance);
+    });
 
     // ── Edit Container Node ───────────────────────────────────────────────
     this.editContainerNode = new EditContainerNode(
@@ -344,6 +368,11 @@ export class RayTracingCommonView extends ScreenView {
         // Add to model (fires elementCreatedEmitter — listener will no-op
         // because the view is already in elementViewMap).
         model.scene.addElement(element);
+        elementChangeUtterance.alert = StringUtils.fillIn(
+          a11yStrings.responses.elementAddedPatternStringProperty.value,
+          { name: getElementName(element) },
+        );
+        this.addAccessibleContextResponse(elementChangeUtterance);
 
         return view;
       },
@@ -572,6 +601,18 @@ export class RayTracingCommonView extends ScreenView {
       [TOOL_HOTKEYS.rayStubs, this.viewOptions.rayStubsEnabledProperty],
     ]);
 
+    const runHistoryAction = (isUndo: boolean): void => {
+      if (isUndo && model.scene.history.canUndo) {
+        model.scene.history.undo();
+        historyUtterance.alert = a11yStrings.responses.actionUndoneStringProperty;
+        this.addAccessibleContextResponse(historyUtterance);
+      } else if (!isUndo && model.scene.history.canRedo) {
+        model.scene.history.redo();
+        historyUtterance.alert = a11yStrings.responses.actionRedoneStringProperty;
+        this.addAccessibleContextResponse(historyUtterance);
+      }
+    };
+
     // Scenery enables the global listener only while this screen can receive input.
     const shortcuts = KeyboardListener.createGlobal(this, {
       keyStringProperties: HotkeyData.combineKeyStringProperties([...Object.values(EDIT_HOTKEYS), ...tools.keys()]),
@@ -603,11 +644,7 @@ export class RayTracingCommonView extends ScreenView {
         }
         if (EDIT_HOTKEYS.undo.hasKeyStroke(key) || EDIT_HOTKEYS.redo.hasKeyStroke(key)) {
           event.preventDefault();
-          if (EDIT_HOTKEYS.undo.hasKeyStroke(key)) {
-            model.scene.history.undo();
-          } else {
-            model.scene.history.redo();
-          }
+          runHistoryAction(EDIT_HOTKEYS.undo.hasKeyStroke(key));
           return;
         }
         for (const [hotkey, property] of tools) {

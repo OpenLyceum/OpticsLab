@@ -1,7 +1,9 @@
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
+import { StringUtils } from "scenerystack/phetcommon";
 import { Node, Text } from "scenerystack/scenery";
 import { ComboBox, type ComboBoxItem } from "scenerystack/sun";
 import { Tandem } from "scenerystack/tandem";
+import { Utterance } from "scenerystack/utterance-queue";
 import type { ComponentKey } from "../../common/view/ComponentCarousel.js";
 import { createOpticalElementView } from "../../common/view/OpticalElementViewFactory.js";
 import { RayTracingCommonView, type RayTracingCommonViewOptions } from "../../common/view/RayTracingCommonView.js";
@@ -81,7 +83,9 @@ export class PresetsScreenView extends RayTracingCommonView {
     // ── Sync views when preset changes ───────────────────────────────────────
     // The model listener already clears + adds elements. We need to rebuild
     // the view layer to match.
-    model.selectedPresetProperty.lazyLink(() => {
+    const a11yResponses = StringManager.getInstance().getA11yStrings().responses;
+    const presetUtterance = new Utterance();
+    model.selectedPresetProperty.lazyLink((presetId) => {
       // Clear existing element views (same as reset()).
       this.reset();
 
@@ -95,6 +99,14 @@ export class PresetsScreenView extends RayTracingCommonView {
           this.elementTandemMap.set(element.id, elementTandem);
           this._setupView(element, view);
         }
+      }
+
+      const presetLabel = descriptors.find((desc) => desc.id === presetId)?.label.value;
+      if (presetLabel) {
+        presetUtterance.alert = StringUtils.fillIn(a11yResponses.presetLoadedPatternStringProperty.value, {
+          preset: presetLabel,
+        });
+        this.addAccessibleContextResponse(presetUtterance);
       }
     });
   }
