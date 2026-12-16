@@ -199,6 +199,9 @@ export class DetectorChartPanel extends Panel {
     });
 
     super(content, {
+      tagName: "div",
+      focusable: true,
+      accessibleName: StringManager.getInstance().getA11yStrings().moveDetectorChartStringProperty,
       fill: OpticsLabColors.panelFillProperty,
       stroke: OpticsLabColors.panelStrokeProperty,
       cornerRadius: PANEL_CORNER_RADIUS,

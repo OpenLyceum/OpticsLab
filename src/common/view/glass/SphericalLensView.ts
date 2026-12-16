@@ -17,6 +17,7 @@ import { Shape } from "scenerystack/kite";
 import type { ModelViewTransform2 } from "scenerystack/phetcommon";
 import { Circle, Path, RichDragListener } from "scenerystack/scenery";
 import { Tandem } from "scenerystack/tandem";
+import { StringManager } from "../../../i18n/StringManager.js";
 import OpticsLabColors from "../../../OpticsLabColors.js";
 import {
   HANDLE_LINE_WIDTH,
@@ -122,6 +123,7 @@ export class SphericalLensView extends GlassView {
       cursor: "grab",
       tagName: "div",
       focusable: true,
+      accessibleName: StringManager.getInstance().getA11yStrings().rotateElementStringProperty,
     });
     this.addChild(this.rotationHandle);
 
@@ -148,6 +150,7 @@ export class SphericalLensView extends GlassView {
       cursor: "pointer",
       tagName: "div",
       focusable: true,
+      accessibleName: StringManager.getInstance().getA11yStrings().secondSurfaceCurvatureStringProperty,
     });
     this.addChild(this.curvatureHandleR2);
     this.trackLinkAttribute(this.handlesVisibleProperty, this.curvatureHandleR2, "visible");
@@ -162,6 +165,7 @@ export class SphericalLensView extends GlassView {
       cursor: "pointer",
       tagName: "div",
       focusable: true,
+      accessibleName: StringManager.getInstance().getA11yStrings().firstSurfaceCurvatureStringProperty,
     });
     this.addChild(this.curvatureHandleR1);
     this.trackLinkAttribute(this.handlesVisibleProperty, this.curvatureHandleR1, "visible");

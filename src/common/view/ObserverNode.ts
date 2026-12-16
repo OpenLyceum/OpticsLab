@@ -70,6 +70,7 @@ export class ObserverNode extends Node {
     });
     this.centerDot.tagName = "div";
     this.centerDot.focusable = true;
+    this.centerDot.accessibleName = StringManager.getInstance().getUIStrings().observerLabelStringProperty;
     this.centerDot.accessibleHelpText = StringManager.getInstance().getA11yStrings().observerHelpStringProperty;
 
     this.labelNode = new Text(StringManager.getInstance().getUIStrings().observerLabelStringProperty, {
@@ -82,6 +83,9 @@ export class ObserverNode extends Node {
       stroke: OpticsLabColors.observerRimStrokeProperty,
       lineWidth: 1,
       cursor: "ew-resize",
+      tagName: "div",
+      focusable: true,
+      accessibleName: StringManager.getInstance().getA11yStrings().observerRadiusStringProperty,
     });
 
     this.addChild(this.radiusCircle);

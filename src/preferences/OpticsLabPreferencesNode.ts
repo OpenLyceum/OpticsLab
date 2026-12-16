@@ -40,6 +40,7 @@ export class OpticsLabPreferencesNode extends VBox {
       preferencesModel.gridSpacingProperty,
       new Range(GRID_SPACING_MIN_M, GRID_SPACING_MAX_M),
       {
+        accessibleName: prefStrings.gridSpacingStringProperty,
         delta: 0.1,
         numberDisplayOptions: {
           decimalPlaces: 1,
@@ -76,6 +77,7 @@ export class OpticsLabPreferencesNode extends VBox {
       preferencesModel.maxRayDepthProperty,
       new Range(MAX_RAY_DEPTH_PROPERTY_MIN, MAX_RAY_DEPTH_PROPERTY_MAX),
       {
+        accessibleName: prefStrings.maxRayDepthStringProperty,
         delta: 1,
         numberDisplayOptions: {
           decimalPlaces: 0,
@@ -233,6 +235,7 @@ export class OpticsLabPreferencesNode extends VBox {
       ],
       {
         spacing: 10,
+        accessibleName: prefStrings.signConventionStringProperty,
         radioButtonOptions: {
           radius: 7,
           xSpacing: 8,

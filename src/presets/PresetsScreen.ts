@@ -19,7 +19,7 @@ export class PresetsScreen extends Screen<PresetsModel, PresetsScreenView> {
         ),
       optionize<OpticsLabScreenOptions, EmptySelfOptions, ScreenOptions>()(
         {
-          createKeyboardHelpNode: () => new OpticsLabKeyboardHelpContent(),
+          createKeyboardHelpNode: () => new OpticsLabKeyboardHelpContent({ withPresetSelector: true }),
         },
         options,
       ),

@@ -7,7 +7,7 @@
 
 import { NumberProperty } from "scenerystack/axon";
 import { Range, roundSymmetric } from "scenerystack/dot";
-import { NumberControl } from "scenerystack/scenery-phet";
+import type { NumberControl } from "scenerystack/scenery-phet";
 import { Tandem } from "scenerystack/tandem";
 import { StringManager } from "../../../i18n/StringManager.js";
 import {
@@ -56,6 +56,7 @@ import type { SegmentMirror } from "../../model/mirrors/SegmentMirror.js";
 import {
   buildSegmentAngleControl,
   buildSegmentLengthControl,
+  createEditNumberControl,
   makeControl,
   numberControlOptions,
   rotateSegment,
@@ -98,7 +99,7 @@ export function buildArcMirrorControls(
     };
     return {
       controls: [
-        new NumberControl(
+        createEditNumberControl(
           controlStrings.curvatureStringProperty,
           kappaProperty,
           K_RANGE,
@@ -138,7 +139,7 @@ export function buildArcMirrorControls(
   };
   return {
     controls: [
-      new NumberControl(
+      createEditNumberControl(
         controlStrings.radiusOfCurvatureStringProperty,
         radiusProperty,
         R_RANGE,
@@ -265,7 +266,7 @@ export function buildDetectorControls(
       const r = element.getRadius() ?? ARC_MIRROR_RADIUS_MAX;
       kappaProperty.value = safeClamp(1 / r, K_RANGE.min, K_RANGE.max, 1 / ARC_MIRROR_RADIUS_MAX);
     };
-    radiusControl = new NumberControl(
+    radiusControl = createEditNumberControl(
       controlStrings.curvatureStringProperty,
       kappaProperty,
       K_RANGE,
@@ -298,7 +299,7 @@ export function buildDetectorControls(
         ARC_MIRROR_RADIUS_MAX,
       );
     };
-    radiusControl = new NumberControl(
+    radiusControl = createEditNumberControl(
       controlStrings.radiusOfCurvatureStringProperty,
       radiusProperty,
       R_RANGE,
@@ -371,7 +372,7 @@ export function buildApertureControls(element: ApertureElement, triggerRebuild: 
     triggerRebuild();
     angleDriving = false;
   });
-  const angleControl = new NumberControl(
+  const angleControl = createEditNumberControl(
     controlStrings.angleStringProperty,
     angleProperty,
     A_RANGE,

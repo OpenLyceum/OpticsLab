@@ -17,6 +17,7 @@ import { Shape } from "scenerystack/kite";
 import type { ModelViewTransform2 } from "scenerystack/phetcommon";
 import { Circle, Path, RichDragListener } from "scenerystack/scenery";
 import { Tandem } from "scenerystack/tandem";
+import { StringManager } from "../../../i18n/StringManager.js";
 import OpticsLabColors from "../../../OpticsLabColors.js";
 import {
   DOVE_MIN_TOP_FACE_M,
@@ -105,6 +106,7 @@ export class TypedPrismView extends GlassView {
       cursor: "grab",
       tagName: "div",
       focusable: true,
+      accessibleName: StringManager.getInstance().getA11yStrings().rotateElementStringProperty,
     });
     this.addChild(this.rotationHandle);
 

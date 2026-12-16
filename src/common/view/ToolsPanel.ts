@@ -25,7 +25,7 @@
  *   reset()                  – restores every local property to its default
  */
 
-import { BooleanProperty, Property, type ReadOnlyProperty } from "scenerystack/axon";
+import { BooleanProperty, DerivedProperty, Property, type ReadOnlyProperty } from "scenerystack/axon";
 import { type Bounds2, Dimension2, Range, Vector2 } from "scenerystack/dot";
 import type { ModelViewTransform2 } from "scenerystack/phetcommon";
 import { Node, RichDragListener, Text, VBox } from "scenerystack/scenery";
@@ -120,10 +120,10 @@ export class ToolsPanel extends Node {
     this.protractorVisibleProperty = protractorVisibleProperty;
 
     // ── Measuring tape ─────────────────────────────────────────────────────────
-    const measuringTapeUnitsProperty = new Property({
-      name: uiStrings.metersUnitStringProperty.value,
+    const measuringTapeUnitsProperty = new DerivedProperty([uiStrings.metersUnitStringProperty], (name) => ({
+      name,
       multiplier: 1,
-    });
+    }));
     const measuringTapeNode = new MeasuringTapeNode(measuringTapeUnitsProperty, {
       modelViewTransform: modelViewTransform,
       significantFigures: 2,
@@ -136,6 +136,7 @@ export class ToolsPanel extends Node {
       },
       tandem: tandem?.createTandem("measuringTapeNode") ?? Tandem.OPTIONAL,
     });
+    measuringTapeNode.addDisposable(measuringTapeUnitsProperty);
     measuringTapeVisibleProperty.linkAttribute(measuringTapeNode, "visible");
     measuringTapeNode.visible = false;
     this.measuringTapeNode = measuringTapeNode;
@@ -144,6 +145,9 @@ export class ToolsPanel extends Node {
     // ── Protractor ─────────────────────────────────────────────────────────────
     const protractorNode = new ProtractorNode({
       rotatable: true,
+      tagName: "div",
+      focusable: true,
+      accessibleName: uiStrings.protractorStringProperty,
       scale: PROTRACTOR_SCALE,
       cursor: "pointer",
     });

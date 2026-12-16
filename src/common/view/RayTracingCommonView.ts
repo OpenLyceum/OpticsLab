@@ -1,9 +1,9 @@
-import { type BooleanProperty, Property, stepTimer } from "scenerystack/axon";
+import { Property, stepTimer } from "scenerystack/axon";
 import { Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { ModelViewTransform2 } from "scenerystack/phetcommon";
-import { Node, Path } from "scenerystack/scenery";
+import { HotkeyData, KeyboardListener, Node, Path } from "scenerystack/scenery";
 import { InfoButton, ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { type Carousel, FlatAppearanceStrategy, RoundPushButton } from "scenerystack/sun";
@@ -27,6 +27,7 @@ import { ImageOverlayNode } from "./ImageOverlayNode.js";
 import { InfoDialogNode } from "./InfoDialogNode.js";
 import { ObserverNode } from "./ObserverNode.js";
 import { createOpticalElementView, type OpticalElementView } from "./OpticalElementViewFactory.js";
+import { EDIT_HOTKEYS, TOOL_HOTKEYS } from "./OpticsLabHotkeys.js";
 import { OpticsLabScreenSummaryContent } from "./OpticsLabScreenSummaryContent.js";
 import { RayPropagationView } from "./RayPropagationView.js";
 import { sceneHistoryRegistry } from "./SceneHistoryRegistry.js";
@@ -71,104 +72,6 @@ function syncBidirectional<T>(
   });
 }
 
-/**
- * Single-letter shortcuts for the Tools panel checkboxes (when not typing in a field).
- * Returns true if the key was handled (caller should preventDefault).
- */
-function tryHandleToolsPanelShortcut(
-  event: KeyboardEvent,
-  isTextInput: boolean,
-  locals: {
-    measuringTapeVisibleProperty: BooleanProperty;
-    protractorVisibleProperty: BooleanProperty;
-    extendedRaysProperty: BooleanProperty;
-    gridVisibleProperty: BooleanProperty;
-    snapToGridProperty: BooleanProperty;
-    handlesVisibleProperty: BooleanProperty;
-    focalMarkersVisibleProperty: BooleanProperty;
-    rayArrowsVisibleProperty: BooleanProperty;
-    rayStubsEnabledProperty: BooleanProperty;
-  },
-): boolean {
-  if (isTextInput || event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1) {
-    return false;
-  }
-  const letter = event.key.toLowerCase();
-  const {
-    measuringTapeVisibleProperty,
-    protractorVisibleProperty,
-    extendedRaysProperty,
-    gridVisibleProperty,
-    snapToGridProperty,
-    handlesVisibleProperty,
-    focalMarkersVisibleProperty,
-    rayArrowsVisibleProperty,
-    rayStubsEnabledProperty,
-  } = locals;
-  if (letter === "m") {
-    measuringTapeVisibleProperty.toggle();
-    return true;
-  }
-  if (letter === "p") {
-    protractorVisibleProperty.toggle();
-    return true;
-  }
-  if (letter === "e") {
-    extendedRaysProperty.toggle();
-    return true;
-  }
-  if (letter === "k") {
-    handlesVisibleProperty.toggle();
-    return true;
-  }
-  if (letter === "f") {
-    focalMarkersVisibleProperty.toggle();
-    return true;
-  }
-  if (letter === "g") {
-    gridVisibleProperty.toggle();
-    return true;
-  }
-  if (letter === "s" && gridVisibleProperty.value) {
-    snapToGridProperty.toggle();
-    return true;
-  }
-  if (letter === "a") {
-    rayArrowsVisibleProperty.toggle();
-    return true;
-  }
-  if (letter === "r") {
-    rayStubsEnabledProperty.toggle();
-    return true;
-  }
-  return false;
-}
-
-/**
- * Ctrl/Cmd+Z → undo; Ctrl/Cmd+Y or Ctrl/Cmd+Shift+Z → redo.
- * Returns true if the key was handled.
- */
-function tryHandleUndoRedo(event: KeyboardEvent, isTextInput: boolean): boolean {
-  if (isTextInput || !(event.ctrlKey || event.metaKey)) {
-    return false;
-  }
-  const history = sceneHistoryRegistry.history;
-  if (!history) {
-    return false;
-  }
-  if (event.key === "z" && !event.shiftKey) {
-    event.preventDefault();
-    history.undo();
-    return true;
-  }
-  if (event.key === "y" || (event.key === "z" && event.shiftKey)) {
-    event.preventDefault();
-    history.redo();
-    return true;
-  }
-  return false;
-}
-
 export type RayTracingCommonViewOptions = ScreenViewOptions;
 
 export class RayTracingCommonView extends ScreenView {
@@ -204,9 +107,6 @@ export class RayTracingCommonView extends ScreenView {
 
   /** Central delete handler shared between EditContainerNode and return-to-carousel. */
   private readonly _deleteElement: ((element: OpticalElement) => void) | null = null;
-
-  /** Stored so it can be removed from window on dispose. */
-  private readonly _handleKeyDown: (event: KeyboardEvent) => void;
 
   /**
    * Remove an element's tandem from the global tandem tree so it and its children
@@ -660,62 +560,66 @@ export class RayTracingCommonView extends ScreenView {
     );
 
     // ── Keyboard shortcuts ──────────────────────────────────────────────────
-    // Delete / Backspace → remove the currently selected element (same as
-    // clicking the trash icon), but only when no text input has focus.
-    // Stored as a class field so it can be removed in dispose().
-    this._handleKeyDown = (event: KeyboardEvent): void => {
-      if (!this.isVisible()) {
-        return;
-      }
-      const target = event.target;
-      const isTextInput =
-        target instanceof HTMLElement &&
-        (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
+    const tools = new Map<HotkeyData, { toggle(): void }>([
+      [TOOL_HOTKEYS.measuringTape, toolsPanel.measuringTapeVisibleProperty],
+      [TOOL_HOTKEYS.protractor, toolsPanel.protractorVisibleProperty],
+      [TOOL_HOTKEYS.extendedRays, toolsPanel.extendedRaysProperty],
+      [TOOL_HOTKEYS.handles, this.viewOptions.handlesVisibleProperty],
+      [TOOL_HOTKEYS.focalMarkers, this.viewOptions.focalMarkersVisibleProperty],
+      [TOOL_HOTKEYS.grid, model.scene.showGridProperty],
+      [TOOL_HOTKEYS.snapToGrid, _opticsLabPreferences.snapToGridProperty],
+      [TOOL_HOTKEYS.rayArrows, this.viewOptions.rayArrowsVisibleProperty],
+      [TOOL_HOTKEYS.rayStubs, this.viewOptions.rayStubsEnabledProperty],
+    ]);
 
-      if (event.key === "Escape") {
-        if (!isTextInput) {
-          this.selectedElementProperty.value = null;
+    // Scenery enables the global listener only while this screen can receive input.
+    const shortcuts = KeyboardListener.createGlobal(this, {
+      keyStringProperties: HotkeyData.combineKeyStringProperties([...Object.values(EDIT_HOTKEYS), ...tools.keys()]),
+      fireOnHold: true,
+      fire: (event, key) => {
+        if (!event) {
+          return;
         }
-        return;
-      }
+        const target = event.target;
+        if (
+          target instanceof HTMLElement &&
+          (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)
+        ) {
+          return;
+        }
 
-      if (tryHandleUndoRedo(event, isTextInput)) {
-        return;
-      }
-
-      if (
-        tryHandleToolsPanelShortcut(event, isTextInput, {
-          measuringTapeVisibleProperty: toolsPanel.measuringTapeVisibleProperty,
-          protractorVisibleProperty: toolsPanel.protractorVisibleProperty,
-          extendedRaysProperty: toolsPanel.extendedRaysProperty,
-          gridVisibleProperty: model.scene.showGridProperty,
-          snapToGridProperty: _opticsLabPreferences.snapToGridProperty,
-          handlesVisibleProperty: this.viewOptions.handlesVisibleProperty,
-          focalMarkersVisibleProperty: this.viewOptions.focalMarkersVisibleProperty,
-          rayArrowsVisibleProperty: this.viewOptions.rayArrowsVisibleProperty,
-          rayStubsEnabledProperty: this.viewOptions.rayStubsEnabledProperty,
-        })
-      ) {
-        event.preventDefault();
-        return;
-      }
-
-      if (event.key !== "Delete" && event.key !== "Backspace") {
-        return;
-      }
-      if (isTextInput) {
-        return;
-      }
-      const selected = this.selectedElementProperty.value;
-      if (selected) {
-        event.preventDefault();
-        // Defer like carousel-drop delete: Delete during an active body drag
-        // otherwise races pressedListener's removeChild under fuzzBoard.
-        const toDelete = selected;
-        stepTimer.setTimeout(() => this._deleteElement?.(toDelete), 0);
-      }
-    };
-    window.addEventListener("keydown", this._handleKeyDown);
+        if (EDIT_HOTKEYS.deselect.hasKeyStroke(key)) {
+          this.selectedElementProperty.value = null;
+          return;
+        }
+        if (EDIT_HOTKEYS.remove.hasKeyStroke(key)) {
+          const selected = this.selectedElementProperty.value;
+          if (selected) {
+            event.preventDefault();
+            // Wait for focus and drag notifications to finish before disposing the selected view.
+            stepTimer.setTimeout(() => this._deleteElement?.(selected), 0);
+          }
+          return;
+        }
+        if (EDIT_HOTKEYS.undo.hasKeyStroke(key) || EDIT_HOTKEYS.redo.hasKeyStroke(key)) {
+          event.preventDefault();
+          if (EDIT_HOTKEYS.undo.hasKeyStroke(key)) {
+            model.scene.history.undo();
+          } else {
+            model.scene.history.redo();
+          }
+          return;
+        }
+        for (const [hotkey, property] of tools) {
+          if (hotkey.hasKeyStroke(key) && (hotkey !== TOOL_HOTKEYS.snapToGrid || model.scene.showGridProperty.value)) {
+            event.preventDefault();
+            property.toggle();
+            return;
+          }
+        }
+      },
+    });
+    this.addDisposable(shortcuts);
 
     // ── Clear detector acquisitions when scene settings or element list change ──
     this.model.scene.sceneChangedEmitter.addListener(() => this._clearAllDetectorAcquisitions());
@@ -744,7 +648,6 @@ export class RayTracingCommonView extends ScreenView {
   }
 
   public override dispose(): void {
-    window.removeEventListener("keydown", this._handleKeyDown);
     sceneHistoryRegistry.clearHistory(this.model.scene.history);
     trackRegistry.clearActiveScope(this.viewOptions.scopeId);
     super.dispose();
@@ -852,10 +755,10 @@ export class RayTracingCommonView extends ScreenView {
     });
 
     // Give each element an accessible name so screen readers can identify it.
-    // Prefer the localized component name (a Property, so it tracks the locale);
-    // fall back to a generated name for internal types with no component label.
+    // Internal types without a carousel label use the same fallback as the screen summary.
     view.accessibleName =
-      StringManager.getInstance().getElementTypeNameProperty(element.type) ?? ElementTypeToAccessibleName(element.type);
+      StringManager.getInstance().getElementTypeNameProperty(element.type) ??
+      StringManager.getInstance().getA11yStrings().selectedElementStringProperty;
 
     const SelectThis = (): void => {
       this.selectedElementProperty.value = element;
@@ -922,14 +825,6 @@ export class RayTracingCommonView extends ScreenView {
 
     return result;
   }
-}
-
-/**
- * Convert an element.type string (e.g. "IdealLens", "ContinuousSpectrumSource")
- * to a human-readable accessible name ("Ideal Lens", "Continuous Spectrum Source").
- */
-function ElementTypeToAccessibleName(type: string): string {
-  return type.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (c) => c.toUpperCase());
 }
 
 OpticsLabNamespace.register("RayTracingCommonView", RayTracingCommonView);

@@ -72,7 +72,7 @@ export class EditContainerNode extends Node {
       // Group property controls under a labelled landmark so screen readers
       // can navigate directly to the element-properties panel.
       tagName: "section",
-      accessibleHeading: "Element Properties",
+      accessibleHeading: StringManager.getInstance().getA11yStrings().elementPropertiesStringProperty,
     });
 
     this._onRebuildView = onRebuildView;

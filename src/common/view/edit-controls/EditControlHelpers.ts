@@ -9,7 +9,7 @@
 import { NumberProperty, type ReadOnlyProperty } from "scenerystack/axon";
 import { Dimension2, Range } from "scenerystack/dot";
 import type { Node } from "scenerystack/scenery";
-import { NumberControl, SpectrumSliderTrack, VisibleColor } from "scenerystack/scenery-phet";
+import { NumberControl, type NumberControlOptions, SpectrumSliderTrack, VisibleColor } from "scenerystack/scenery-phet";
 import type { Tandem } from "scenerystack/tandem";
 import { StringManager } from "../../../i18n/StringManager.js";
 import OpticsLabColors from "../../../OpticsLabColors.js";
@@ -36,6 +36,16 @@ const LABEL_FONT = FONT_11PX;
 
 // ── Private widget helpers ────────────────────────────────────────────────────
 
+/** NumberControl forwards its accessible name to the slider independently of the visible title. */
+export function createEditNumberControl(
+  labelProperty: ReadOnlyProperty<string>,
+  numberProperty: NumberProperty,
+  range: Range,
+  options: NumberControlOptions,
+): NumberControl {
+  return new NumberControl(labelProperty, numberProperty, range, { accessibleName: labelProperty, ...options });
+}
+
 /** Clamp a number to a range, replacing non-finite values with a fallback. */
 export function safeClamp(value: number, min: number, max: number, fallback: number): number {
   return Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback;
@@ -57,7 +67,7 @@ function decimalPlacesForDelta(delta: number): number {
  * Build a NumberControl: a labeled slider that also displays the current value.
  */
 export function makeControl(
-  label: string | ReadOnlyProperty<string>,
+  label: ReadOnlyProperty<string>,
   initValue: number,
   range: Range,
   delta: number,
@@ -72,7 +82,7 @@ export function makeControl(
     onAfterSet();
   });
   let beforeValue = clampedInit;
-  return new NumberControl(label, numberProperty, range, {
+  return createEditNumberControl(label, numberProperty, range, {
     delta,
     startCallback: () => {
       beforeValue = numberProperty.value;
@@ -146,11 +156,12 @@ export function makeWavelengthControl(
 
   const thumbNode = new SymmetricWavelengthThumb(numberProperty);
 
-  return new NumberControl(
+  return createEditNumberControl(
     StringManager.getInstance().getControlStrings().wavelengthStringProperty,
     numberProperty,
     range,
     {
+      accessibleName: StringManager.getInstance().getA11yStrings().wavelengthStringProperty,
       delta: WAVELENGTH_CONTROL_DELTA,
       startCallback: () => {
         beforeValue = numberProperty.value;
@@ -279,7 +290,7 @@ function rotateSegmentAboutP1(
  */
 export function buildSegmentAngleControl(
   element: { p1: { x: number; y: number }; p2: { x: number; y: number } },
-  label: string | ReadOnlyProperty<string>,
+  label: ReadOnlyProperty<string>,
   triggerRebuild: () => void,
   tandem: Tandem,
 ): { control: Node; refresh: () => void } {
@@ -298,7 +309,7 @@ export function buildSegmentAngleControl(
     angleDriving = false;
   });
   let beforeAngle = angleProperty.value;
-  const control = new NumberControl(label, angleProperty, A_RANGE, {
+  const control = createEditNumberControl(label, angleProperty, A_RANGE, {
     ...numberControlOptions(1, 0, tandem),
     startCallback: () => {
       beforeAngle = angleProperty.value;
@@ -339,7 +350,7 @@ export function buildSegmentAngleControl(
  */
 export function buildDirectionAngleAboutP1Control(
   element: { p1: { x: number; y: number }; p2: { x: number; y: number } },
-  label: string | ReadOnlyProperty<string>,
+  label: ReadOnlyProperty<string>,
   triggerRebuild: () => void,
   tandem: Tandem,
 ): { control: Node; refresh: () => void } {
@@ -358,7 +369,7 @@ export function buildDirectionAngleAboutP1Control(
     angleDriving = false;
   });
   let beforeAngle = angleProperty.value;
-  const control = new NumberControl(label, angleProperty, A_RANGE, {
+  const control = createEditNumberControl(label, angleProperty, A_RANGE, {
     ...numberControlOptions(1, 0, tandem),
     startCallback: () => {
       beforeAngle = angleProperty.value;
@@ -408,7 +419,7 @@ function radiansToDisplayDeg(rad: number): number {
 export function buildDirectionAngleControl(
   getDirectionRadians: () => number,
   setDirectionRadians: (rad: number) => void,
-  label: string | ReadOnlyProperty<string>,
+  label: ReadOnlyProperty<string>,
   triggerRebuild: () => void,
   tandem: Tandem,
 ): { control: Node; refresh: () => void } {
@@ -425,7 +436,7 @@ export function buildDirectionAngleControl(
     angleDriving = false;
   });
   let beforeAngle = angleProperty.value;
-  const control = new NumberControl(label, angleProperty, A_RANGE, {
+  const control = createEditNumberControl(label, angleProperty, A_RANGE, {
     ...numberControlOptions(1, 0, tandem),
     startCallback: () => {
       beforeAngle = angleProperty.value;
@@ -487,7 +498,7 @@ export function resizeSegment(
  */
 export function buildSegmentLengthControl(
   element: { p1: { x: number; y: number }; p2: { x: number; y: number } },
-  label: string | ReadOnlyProperty<string>,
+  label: ReadOnlyProperty<string>,
   triggerRebuild: () => void,
   tandem: Tandem,
 ): { control: Node; refresh: () => void } {
@@ -509,7 +520,7 @@ export function buildSegmentLengthControl(
     lenDriving = false;
   });
   let beforeLen = lenProperty.value;
-  const control = new NumberControl(label, lenProperty, L_RANGE, {
+  const control = createEditNumberControl(label, lenProperty, L_RANGE, {
     ...numberControlOptions(0.05, 2, tandem),
     startCallback: () => {
       beforeLen = lenProperty.value;

@@ -10,7 +10,7 @@
 import { NumberProperty, type ReadOnlyProperty } from "scenerystack/axon";
 import { Range } from "scenerystack/dot";
 import type { Node } from "scenerystack/scenery";
-import { NumberControl } from "scenerystack/scenery-phet";
+import type { NumberControl } from "scenerystack/scenery-phet";
 import { Tandem } from "scenerystack/tandem";
 import { StringManager } from "../../../i18n/StringManager.js";
 import {
@@ -56,6 +56,7 @@ import type { SphericalLens } from "../../model/glass/SphericalLens.js";
 import {
   buildSegmentAngleControl,
   buildSegmentLengthControl,
+  createEditNumberControl,
   makeControl,
   numberControlOptions,
   resizeSegment,
@@ -140,7 +141,7 @@ function buildAngleControl(
     triggerRebuild();
     angleDriving = false;
   });
-  const control = new NumberControl(
+  const control = createEditNumberControl(
     controlStrings.angleStringProperty,
     angleProperty,
     A_RANGE,
@@ -283,7 +284,7 @@ function assembleLensControls(
   return {
     controls: [
       ...surfaceControls,
-      new NumberControl(
+      createEditNumberControl(
         controlStrings.lengthStringProperty,
         lenProperty,
         L_RANGE,
@@ -363,13 +364,13 @@ export function buildSphericalLensControls(
         : controlStrings.kappa2RightSurfaceStringProperty;
       return {
         surfaceControls: [
-          new NumberControl(
+          createEditNumberControl(
             controlStrings.kappa1LeftSurfaceStringProperty,
             k1.property,
             K_RANGE,
             numberControlOptions(0.05, 2, Tandem.OPTIONAL),
           ),
-          new NumberControl(k2Label, k2.property, K_RANGE, numberControlOptions(0.05, 2, Tandem.OPTIONAL)),
+          createEditNumberControl(k2Label, k2.property, K_RANGE, numberControlOptions(0.05, 2, Tandem.OPTIONAL)),
         ],
         refreshSurfaces: () => {
           k1.refresh();
@@ -400,13 +401,13 @@ export function buildSphericalLensControls(
     const r2Label = isRIP ? controlStrings.r2RightRIPStringProperty : controlStrings.r2RightSurfaceStringProperty;
     return {
       surfaceControls: [
-        new NumberControl(
+        createEditNumberControl(
           controlStrings.r1LeftSurfaceStringProperty,
           r1.property,
           R_RANGE,
           numberControlOptions(0.1, 1, Tandem.OPTIONAL),
         ),
-        new NumberControl(r2Label, r2.property, R_RANGE, numberControlOptions(0.1, 1, Tandem.OPTIONAL)),
+        createEditNumberControl(r2Label, r2.property, R_RANGE, numberControlOptions(0.1, 1, Tandem.OPTIONAL)),
       ],
       refreshSurfaces: () => {
         r1.refresh();
@@ -461,7 +462,7 @@ function buildFixedSignSurfaceControls(
       sync,
     );
     return {
-      surfaceControls: [new NumberControl(mode.label, slider.property, range, mode.options)],
+      surfaceControls: [createEditNumberControl(mode.label, slider.property, range, mode.options)],
       refreshSurfaces: slider.refresh,
     };
   });
