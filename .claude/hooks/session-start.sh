@@ -2,7 +2,11 @@
 # SessionStart hook for Claude Code cloud sessions.
 # package.json requires Node >=26 (engines + devEngines, onFail: error), but the
 # cloud image defaults to Node 22, where every npm script and the git hooks fail.
+<<<<<<< Updated upstream
 # This installs Node 26 (the engines requirement), puts it first on the session PATH,
+=======
+# This installs the Node version in .nvmrc, puts it first on the session PATH,
+>>>>>>> Stashed changes
 # and installs dependencies (whose `prepare` script enables .githooks).
 set -euo pipefail
 
@@ -12,7 +16,11 @@ fi
 
 cd "${CLAUDE_PROJECT_DIR:-.}"
 
+<<<<<<< Updated upstream
 required=26
+=======
+required="$(tr -d '[:space:]v' < .nvmrc)"
+>>>>>>> Stashed changes
 current_major() { node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0; }
 
 # Node: install only if the active node is older than required
@@ -43,6 +51,10 @@ if ! sha256sum --check --status "$hashes" 2>/dev/null; then
   rm -f "$hashes"
   # npm ci keeps package-lock.json untouched; prepare sets core.hooksPath=.githooks
   npm ci --no-audit --no-fund
+<<<<<<< Updated upstream
   sha256sum .claude/hooks/session-start.sh package.json package-lock.json \
+=======
+  sha256sum .claude/hooks/session-start.sh .nvmrc package.json package-lock.json \
+>>>>>>> Stashed changes
     > "$hashes" || rm -f "$hashes"
 fi
