@@ -209,6 +209,10 @@
       "interactionHint": "Ajoutez des éléments optiques depuis le carrousel et disposez-les sur le banc pour tracer les rayons lumineux à travers votre montage."
     },
     "acquireDetector": "Acquérir la mesure du détecteur",
+    "closeEditPanel": "Fermer le panneau d'édition",
+    "deleteElement": "Supprimer l'élément sélectionné",
+    "closeInfoDialog": "Fermer la boîte d'aide",
+    "carouselPage": "Parcourir les composants",
     "resetAll": "Tout réinitialiser",
     "dragHandle": "Poignée de glissement",
     "dragHandleHelp": "Utilisez les flèches du clavier pour ajuster.",

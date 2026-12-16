@@ -165,6 +165,7 @@ export class ToolsPanel extends Node {
       model.scene.rayDensityProperty,
       new Range(RAY_DENSITY_MIN, RAY_DENSITY_MAX),
       {
+        accessibleName: uiStrings.rayDensityStringProperty,
         delta: RAY_DENSITY_DELTA,
         includeArrowButtons: false,
         soundGenerator: null,

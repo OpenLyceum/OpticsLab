@@ -251,6 +251,7 @@ export class InfoDialogNode extends Node {
       fill: OpticsLabColors.overlayValueFillProperty,
     });
     const closeButton = new CloseButton({
+      accessibleName: StringManager.getInstance().getA11yStrings().closeInfoDialogStringProperty,
       listener: () => {
         this.visible = false;
       },

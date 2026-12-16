@@ -209,6 +209,10 @@
       "interactionHint": "Agrega elementos ópticos desde el carrusel y colócalos en el banco para trazar los rayos de luz a través de tu montaje."
     },
     "acquireDetector": "Adquirir lectura del detector",
+    "closeEditPanel": "Cerrar el panel de edición",
+    "deleteElement": "Eliminar el elemento seleccionado",
+    "closeInfoDialog": "Cerrar el cuadro de ayuda",
+    "carouselPage": "Explorar componentes",
     "resetAll": "Restablecer todo",
     "dragHandle": "Controlador de arrastre",
     "dragHandleHelp": "Usa las flechas del teclado para ajustar.",

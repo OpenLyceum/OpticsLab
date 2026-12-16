@@ -20,6 +20,7 @@ import { HBox, Node, Text } from "scenerystack/scenery";
 import { CloseButton, TrashButton } from "scenerystack/scenery-phet";
 import { FlatAppearanceStrategy, Panel } from "scenerystack/sun";
 import { Tandem } from "scenerystack/tandem";
+import { StringManager } from "../../i18n/StringManager.js";
 import OpticsLabColors from "../../OpticsLabColors.js";
 import {
   FONT_BOLD_12PX,
@@ -156,7 +157,9 @@ export class EditContainerNode extends Node {
     const typeLabel: TReadOnlyProperty<string> | string = getElementLabel(element.type) ?? element.type;
     const titleText = new Text(typeLabel, { font: TITLE_FONT, fill: OpticsLabColors.overlayValueFillProperty });
 
+    const a11yStrings = StringManager.getInstance().getA11yStrings();
     const dismissBtn = new CloseButton({
+      accessibleName: a11yStrings.closeEditPanelStringProperty,
       listener: onDismiss,
       baseColor: OpticsLabColors.panelFillProperty,
       iconLength: 8,
@@ -164,6 +167,7 @@ export class EditContainerNode extends Node {
     });
 
     const deleteBtn = new TrashButton({
+      accessibleName: a11yStrings.deleteElementStringProperty,
       listener: () => onDelete(element),
       baseColor: OpticsLabColors.deleteButtonBaseColorProperty,
       iconOptions: { fill: OpticsLabColors.overlayValueFillProperty },

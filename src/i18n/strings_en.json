@@ -209,6 +209,10 @@
       "interactionHint": "Add optical elements from the carousel and arrange them on the bench to trace light rays through your setup."
     },
     "acquireDetector": "Acquire detector reading",
+    "closeEditPanel": "Close edit panel",
+    "deleteElement": "Delete selected element",
+    "closeInfoDialog": "Close help dialog",
+    "carouselPage": "Browse components",
     "resetAll": "Reset All",
     "dragHandle": "Drag handle",
     "dragHandleHelp": "Press arrow keys to adjust.",
