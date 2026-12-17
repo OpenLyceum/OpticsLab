@@ -53,9 +53,7 @@ and the selected element, including its localized component name.
 
 ## Compliance carve-outs
 
-- **Hardcoded colors:** wavelength-derived `rgba(...)` / canvas strokes in ray/SVG exporters and light-source views — physically tinted optics rendering, not UI theme tokens.
 - **Template drift:** See `scripts/opticsToSVG.ts` for the SVG generation step in `icons`.
-- `memory-leak:RayTracingCommonView`: shared `ScreenView` base of all four screen views (not named `*ScreenView`, so the inventory skip misses it). Each screen builds one for the life of the sim and never disposes it; its per-element views, `DetectorChartPanel` and `RayPropagationView` have their own cases in `tests/memory-leak.test.ts`.
 
 ## Testing
 
