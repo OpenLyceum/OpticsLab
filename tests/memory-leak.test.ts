@@ -287,7 +287,7 @@ describe("Memory leak regression", () => {
     for (const key of ALL_KEYS) {
       it(`${key}: both collected after disposal`, async () => {
         const { elementRef, viewRef } = createWithView(key, mvt);
-        await forceGC(elementRef);
+        await forceGC(viewRef ? [elementRef, viewRef] : elementRef);
 
         const elementLeaked = elementRef.deref() !== undefined;
         const viewLeaked = viewRef?.deref() !== undefined;
@@ -305,7 +305,7 @@ describe("Memory leak regression", () => {
     for (const key of ALL_KEYS) {
       it(`${key}: element collected after scene add/remove + dispose`, async () => {
         const { sceneRef, elementRef } = createSceneWithElement(key);
-        await forceGC(elementRef);
+        await forceGC([sceneRef, elementRef]);
 
         const sceneLeaked = sceneRef.deref() !== undefined;
         const elementLeaked = elementRef.deref() !== undefined;
@@ -395,7 +395,7 @@ describe("Memory leak regression", () => {
     for (const key of ALL_KEYS) {
       it(`${key}: both collected when element disposed before view`, async () => {
         const { elementRef, viewRef } = createWithViewReversedDisposal(key, mvt);
-        await forceGC(elementRef);
+        await forceGC(viewRef ? [elementRef, viewRef] : elementRef);
         expect(elementRef.deref()).toBeUndefined();
         if (viewRef) {
           expect(viewRef.deref()).toBeUndefined();
@@ -414,7 +414,7 @@ describe("Memory leak regression", () => {
     for (const key of ALL_KEYS) {
       it(`${key}: element + scene collected when undo history retains closure`, async () => {
         const { sceneRef, elementRef } = createSceneDefaultHistory(key);
-        await forceGC(sceneRef);
+        await forceGC([sceneRef, elementRef]);
 
         const sceneLeaked = sceneRef.deref() !== undefined;
         const elementLeaked = elementRef.deref() !== undefined;
