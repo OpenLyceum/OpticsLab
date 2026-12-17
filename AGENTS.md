@@ -53,7 +53,7 @@ and the selected element, including its localized component name.
 
 ## Compliance carve-outs
 
-- **Template drift:** See `scripts/opticsToSVG.ts` for the SVG generation step in `icons`.
+None. This sim follows the template, the compliance audit and the skill probes without approved deviations.
 
 ## Testing
 
@@ -78,7 +78,7 @@ Run `npm test`. CI runs the suite when a `test` script is present.
 
 ## Commands
 
-`npm run generate-svg-icon` regenerates the icon SVG before `npm run icons`. The other scripts are the fleet set in `.github/AGENTS.md`.
+`npm run icons` first runs `generate-svg-icon` (`scripts/opticsToSVG.ts`) through the `preicons` hook, so the icon SVG is regenerated before rasterizing. The other scripts are the fleet set in `.github/AGENTS.md`.
 
 ## Development notes
 
