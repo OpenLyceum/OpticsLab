@@ -123,6 +123,7 @@ export class SphericalLensView extends GlassView {
       cursor: "grab",
       tagName: "div",
       focusable: true,
+      focusHighlight: Shape.circle(0, 0, ROTATION_HANDLE_RADIUS + 5),
       accessibleName: StringManager.getInstance().getA11yStrings().rotateElementStringProperty,
     });
     this.addChild(this.rotationHandle);
@@ -150,6 +151,7 @@ export class SphericalLensView extends GlassView {
       cursor: "pointer",
       tagName: "div",
       focusable: true,
+      focusHighlight: Shape.circle(0, 0, HANDLE_RADIUS + 5),
       accessibleName: StringManager.getInstance().getA11yStrings().secondSurfaceCurvatureStringProperty,
     });
     this.addChild(this.curvatureHandleR2);
@@ -165,6 +167,7 @@ export class SphericalLensView extends GlassView {
       cursor: "pointer",
       tagName: "div",
       focusable: true,
+      focusHighlight: Shape.circle(0, 0, HANDLE_RADIUS + 5),
       accessibleName: StringManager.getInstance().getA11yStrings().firstSurfaceCurvatureStringProperty,
     });
     this.addChild(this.curvatureHandleR1);

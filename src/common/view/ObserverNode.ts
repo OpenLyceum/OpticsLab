@@ -13,6 +13,7 @@
  */
 
 import type { Property } from "scenerystack/axon";
+import { Shape } from "scenerystack/kite";
 import type { ModelViewTransform2 } from "scenerystack/phetcommon";
 import { Circle, Node, RichDragListener, Text } from "scenerystack/scenery";
 import { Tandem } from "scenerystack/tandem";
@@ -85,6 +86,7 @@ export class ObserverNode extends Node {
       cursor: "ew-resize",
       tagName: "div",
       focusable: true,
+      focusHighlight: Shape.circle(0, 0, OBSERVER_RIM_HANDLE_RADIUS_PX + 5),
       accessibleName: StringManager.getInstance().getA11yStrings().observerRadiusStringProperty,
     });
 

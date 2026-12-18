@@ -142,6 +142,7 @@ export function createHandle(
     cursor: "pointer",
     tagName: "div",
     focusable: true,
+    focusHighlight: Shape.circle(0, 0, HANDLE_RADIUS + 5),
     accessibleName: a11y.dragHandleStringProperty,
     accessibleHelpText: a11y.dragHandleHelpStringProperty,
   });
