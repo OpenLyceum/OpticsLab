@@ -11,7 +11,7 @@
 
 import { dotRandom } from "scenerystack/dot";
 import { DETECTOR_MAX_HITS, DETECTOR_NUM_BINS } from "../../../OpticsLabConstants.js";
-import { ELEMENT_CATEGORY_BLOCKER, ELEMENT_TYPE_DETECTOR } from "../../../OpticsLabStrings.js";
+import { ELEMENT_CATEGORY_BLOCKER, ELEMENT_TYPE_DETECTOR } from "../../../OpticsLabIdentifiers.js";
 import { BaseSegmentElement } from "../optics/BaseSegmentElement.js";
 import {
   arcBounds,

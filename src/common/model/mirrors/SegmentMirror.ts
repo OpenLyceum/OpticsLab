@@ -5,7 +5,7 @@
  * law of reflection: angle of incidence = angle of reflection.
  */
 
-import { ELEMENT_CATEGORY_MIRROR, ELEMENT_TYPE_SEGMENT_MIRROR } from "../../../OpticsLabStrings.js";
+import { ELEMENT_CATEGORY_MIRROR, ELEMENT_TYPE_SEGMENT_MIRROR } from "../../../OpticsLabIdentifiers.js";
 import { BaseSegmentElement } from "../optics/BaseSegmentElement.js";
 import { dot, normalize, point } from "../optics/Geometry.js";
 import type {

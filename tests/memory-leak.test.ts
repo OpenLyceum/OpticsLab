@@ -728,7 +728,7 @@ describe("drag history does not retain disposed views", () => {
 describe("DetectorChartPanel released when its detector is deleted", () => {
   const mvt = ModelViewTransform2.createSinglePointScaleInvertedYMapping(Vector2.ZERO, new Vector2(500, 400), 100);
   const ui = StringManager.getInstance().getUIStrings();
-  const a11y = StringManager.getInstance().getA11yStrings();
+  const a11y = StringManager.getInstance().getCommonA11yStrings();
   const chartStrings = [
     ui.detectorIntensityAxisStringProperty,
     ui.detectorHitsStringProperty,

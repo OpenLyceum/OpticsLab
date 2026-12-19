@@ -8,7 +8,7 @@
  */
 
 import { DEFAULT_REFRACTIVE_INDEX } from "../../../OpticsLabConstants.js";
-import { ELEMENT_TYPE_PLANE_GLASS } from "../../../OpticsLabStrings.js";
+import { ELEMENT_TYPE_PLANE_GLASS } from "../../../OpticsLabIdentifiers.js";
 import { type Bounds, type Point, point, rayLineIntersection, segment, segmentNormal } from "../optics/Geometry.js";
 import type { IntersectionResult, RayCallConfig, RayInteractionResult, SimulationRay } from "../optics/OpticsTypes.js";
 import { BaseGlass } from "./BaseGlass.js";

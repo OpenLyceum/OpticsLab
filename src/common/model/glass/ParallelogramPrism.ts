@@ -4,7 +4,7 @@ import {
   PARALLELOGRAM_PRISM_DEFAULT_HEIGHT_M,
   PARALLELOGRAM_PRISM_DEFAULT_WIDTH_M,
 } from "../../../OpticsLabConstants.js";
-import { ELEMENT_TYPE_PARALLELOGRAM_PRISM } from "../../../OpticsLabStrings.js";
+import { ELEMENT_TYPE_PARALLELOGRAM_PRISM } from "../../../OpticsLabIdentifiers.js";
 import type { Point } from "../optics/Geometry.js";
 import { DimensionalGlass } from "./DimensionalGlass.js";
 import type { GlassPathPoint } from "./Glass.js";

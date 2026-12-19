@@ -161,7 +161,7 @@ export function makeWavelengthControl(
     numberProperty,
     range,
     {
-      accessibleName: StringManager.getInstance().getA11yStrings().wavelengthStringProperty,
+      accessibleName: StringManager.getInstance().getCommonA11yStrings().wavelengthStringProperty,
       delta: WAVELENGTH_CONTROL_DELTA,
       startCallback: () => {
         beforeValue = numberProperty.value;

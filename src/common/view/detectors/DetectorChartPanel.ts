@@ -154,7 +154,7 @@ export class DetectorChartPanel extends Panel {
       yMargin: 6,
       baseColor: OpticsLabColors.panelFillProperty,
       buttonAppearanceStrategy: FlatAppearanceStrategy,
-      accessibleName: StringManager.getInstance().getA11yStrings().acquireDetectorStringProperty,
+      accessibleName: StringManager.getInstance().getCommonA11yStrings().acquireDetectorStringProperty,
       tandem: tandem?.createTandem("acquireButton") ?? Tandem.OPTIONAL,
     });
 
@@ -201,7 +201,7 @@ export class DetectorChartPanel extends Panel {
     super(content, {
       tagName: "div",
       focusable: true,
-      accessibleName: StringManager.getInstance().getA11yStrings().moveDetectorChartStringProperty,
+      accessibleName: StringManager.getInstance().getCommonA11yStrings().moveDetectorChartStringProperty,
       fill: OpticsLabColors.panelFillProperty,
       stroke: OpticsLabColors.panelStrokeProperty,
       cornerRadius: PANEL_CORNER_RADIUS,

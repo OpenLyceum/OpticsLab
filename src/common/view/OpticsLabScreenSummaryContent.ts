@@ -1,18 +1,26 @@
-/** Live bench summary shared by all four OpticsLab screens. */
+/** Live bench summary shared by all four OpticsLab screens; each screen supplies its own static text. */
 import { DerivedProperty, DynamicProperty, type TReadOnlyProperty } from "scenerystack/axon";
+import { StringUtils } from "scenerystack/phetcommon";
 import { ScreenSummaryContent } from "scenerystack/sim";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { OpticsScene } from "../model/optics/OpticsScene.js";
 import type { OpticalElement } from "../model/optics/OpticsTypes.js";
 
+/** Keys of the `screens` / `a11y.<screenKey>` JSON groups. */
+export type OpticsLabScreenKey = "intro" | "lab" | "presets" | "diffraction";
+
 export class OpticsLabScreenSummaryContent extends ScreenSummaryContent {
-  public constructor(scene: OpticsScene, selectedElementProperty: TReadOnlyProperty<OpticalElement | null>) {
+  public constructor(
+    scene: OpticsScene,
+    selectedElementProperty: TReadOnlyProperty<OpticalElement | null>,
+    screenKey: OpticsLabScreenKey,
+  ) {
     const strings = StringManager.getInstance();
-    const a11y = strings.getA11yStrings();
+    const a11y = strings.getCommonA11yStrings();
+    const screenSummary = strings.getA11yStrings()[screenKey].screenSummary;
+    const elementNames = strings.getElementTypeNameStrings();
     const nameProperty = new DerivedProperty([selectedElementProperty], (element) =>
-      element
-        ? (strings.getElementTypeNameProperty(element.type) ?? a11y.selectedElementStringProperty)
-        : a11y.noSelectionStringProperty,
+      element ? (elementNames.get(element.type) ?? a11y.selectedElementStringProperty) : a11y.noSelectionStringProperty,
     );
     const name = new DynamicProperty<string, string, TReadOnlyProperty<string>>(nameProperty);
     const currentDetailsProperty = new DerivedProperty(
@@ -24,15 +32,16 @@ export class OpticsLabScreenSummaryContent extends ScreenSummaryContent {
         a11y.selectedPatternStringProperty,
       ],
       (count, selected, label, pattern, selectedPattern) =>
-        pattern
-          .replace("{{count}}", String(count))
-          .replace("{{selection}}", selected ? selectedPattern.replace("{{name}}", label) : label),
+        StringUtils.fillIn(pattern, {
+          count,
+          selection: selected ? StringUtils.fillIn(selectedPattern, { name: label }) : label,
+        }),
     );
     super({
-      playAreaContent: a11y.screenSummary.playAreaStringProperty,
-      controlAreaContent: a11y.screenSummary.controlAreaStringProperty,
+      playAreaContent: screenSummary.playAreaStringProperty,
+      controlAreaContent: screenSummary.controlAreaStringProperty,
       currentDetailsContent: currentDetailsProperty,
-      interactionHintContent: a11y.screenSummary.interactionHintStringProperty,
+      interactionHintContent: screenSummary.interactionHintStringProperty,
     });
     this.disposeEmitter.addListener(() => {
       currentDetailsProperty.dispose();

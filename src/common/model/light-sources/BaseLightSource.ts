@@ -7,7 +7,7 @@
  * brightness-normalization helper used during ray emission.
  */
 
-import { ELEMENT_CATEGORY_LIGHT_SOURCE } from "../../../OpticsLabStrings.js";
+import { ELEMENT_CATEGORY_LIGHT_SOURCE } from "../../../OpticsLabIdentifiers.js";
 import { BaseElement } from "../optics/BaseElement.js";
 import type { Point } from "../optics/Geometry.js";
 import {

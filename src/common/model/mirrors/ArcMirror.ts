@@ -7,7 +7,7 @@
  * (radial direction from the circle center).
  */
 
-import { ELEMENT_CATEGORY_MIRROR, ELEMENT_TYPE_ARC_MIRROR } from "../../../OpticsLabStrings.js";
+import { ELEMENT_CATEGORY_MIRROR, ELEMENT_TYPE_ARC_MIRROR } from "../../../OpticsLabIdentifiers.js";
 import { BaseElement } from "../optics/BaseElement.js";
 import {
   arcBounds,

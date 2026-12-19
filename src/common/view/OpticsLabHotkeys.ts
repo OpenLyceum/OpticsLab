@@ -24,7 +24,7 @@ function tool(key: OneKeyStroke, label: keyof typeof strings.tools): HotkeyData 
 }
 
 export const EDIT_HOTKEYS = {
-  deselect: shortcut(["escape"], StringManager.getInstance().getA11yStrings().deselectElementStringProperty),
+  deselect: shortcut(["escape"], StringManager.getInstance().getCommonA11yStrings().deselectElementStringProperty),
   remove: shortcut(
     ["backspace", "delete"],
     strings.adjust.removeSelectedElementStringProperty,

@@ -39,7 +39,7 @@ import {
   TANDEM_LAB_SCREEN,
   TANDEM_OPTICS_LAB_PREFERENCES,
   TANDEM_PRESETS_SCREEN,
-} from "./OpticsLabStrings.js";
+} from "./OpticsLabIdentifiers.js";
 import { OpticsLabPreferencesModel } from "./preferences/OpticsLabPreferencesModel.js";
 import { OpticsLabPreferencesNode } from "./preferences/OpticsLabPreferencesNode.js";
 import opticsLabQueryParameters from "./preferences/opticsLabQueryParameters.js";

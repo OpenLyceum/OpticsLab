@@ -7,7 +7,7 @@
 
 import { dotRandom, roundSymmetric } from "scenerystack/dot";
 import { DEFAULT_POINT_SOURCE_BRIGHTNESS } from "../../../OpticsLabConstants.js";
-import { ELEMENT_TYPE_POINT_SOURCE } from "../../../OpticsLabStrings.js";
+import { ELEMENT_TYPE_POINT_SOURCE } from "../../../OpticsLabIdentifiers.js";
 
 import type { Bounds, Point } from "../optics/Geometry.js";
 import { point } from "../optics/Geometry.js";

@@ -20,7 +20,7 @@ import {
   RAY_DENSITY_MAX,
   RAY_DENSITY_MIN,
 } from "../../../OpticsLabConstants.js";
-import { VIEW_MODE_OBSERVER, VIEW_MODE_RAYS } from "../../../OpticsLabStrings.js";
+import { VIEW_MODE_OBSERVER, VIEW_MODE_RAYS } from "../../../OpticsLabIdentifiers.js";
 import { BatchPropertyCommand, CommandHistory, EditPropertyCommand, type SceneCommand } from "./CommandHistory.js";
 import { ARCHETYPE_ELEMENT_STATE, deserializeElement, LIVE_ELEMENT_STATE_KEY } from "./elementSerialization.js";
 import type { Point } from "./Geometry.js";

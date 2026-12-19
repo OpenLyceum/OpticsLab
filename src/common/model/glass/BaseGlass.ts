@@ -8,7 +8,7 @@
  */
 
 import { CAUCHY_WAVELENGTH_FACTOR, DEFAULT_CAUCHY_B, DEFAULT_REFRACTIVE_INDEX } from "../../../OpticsLabConstants.js";
-import { ELEMENT_CATEGORY_GLASS } from "../../../OpticsLabStrings.js";
+import { ELEMENT_CATEGORY_GLASS } from "../../../OpticsLabIdentifiers.js";
 import { BaseElement } from "../optics/BaseElement.js";
 import { incidentMediumPoint, type Point, point } from "../optics/Geometry.js";
 import { FRESNEL_REFLECTION_THRESHOLD } from "../optics/OpticsConstants.js";

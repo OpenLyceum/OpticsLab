@@ -1,32 +1,10 @@
 {
   "title": "Laboratoire d'optique",
   "screens": {
-    "sim": "Simulation",
     "intro": "Intro",
     "lab": "Labo",
     "presets": "Préréglages",
     "diffraction": "Diffraction"
-  },
-  "preferences": {
-    "simulation": "Simulation",
-    "snapToGrid": "Aligner sur la grille",
-    "snapToGridDescription": "Lorsque activé, les composants s'alignent sur la grille lorsqu'ils sont déplacés.",
-    "gridSpacing": "Taille de la grille",
-    "gridSpacingDescription": "Contrôle l'espacement entre les lignes de la grille (en mètres).",
-    "signConvention": "Convention de signes",
-    "signConventionDescription": "Détermine comment les signes sont attribués aux rayons de courbure. La focale est positive pour les optiques convergentes dans les deux conventions.",
-    "newCartesian": "Cartésienne moderne",
-    "newCartesianDescription": "Distances mesurées depuis l'optique le long de l'axe. La droite est positive. Lentille biconvexe : R₁ > 0, R₂ < 0.",
-    "realIsPositive": "Réel-positif (RIP)",
-    "realIsPositiveDescription": "Les distances réelles (physiques) sont positives. Lentille biconvexe : R₁ > 0, R₂ > 0.",
-    "partialReflection": "Réflexion partielle",
-    "partialReflectionDescription": "Lorsque désactivée, les surfaces en verre transmettent les rayons sans produire de rayons réfléchis par effet Fresnel.",
-    "curvatureDisplay": "Utiliser la courbure (1/R)",
-    "curvatureDisplayDescription": "Lorsque activé, les curseurs affichent la courbure κ = 1/R (m⁻¹) au lieu du rayon de courbure R (m).",
-    "lensRimBlocking": "Bloquer la lumière au bord de la lentille",
-    "lensRimBlockingDescription": "Lorsque activé, les rayons frappant le bord plat d'une lentille sphérique sont absorbés plutôt que réfractés, simulant un barillet de lentille opaque.",
-    "maxRayDepth": "Profondeur max. des rayons",
-    "maxRayDepthDescription": "Nombre maximal de réflexions ou réfractions d'un rayon avant l'arrêt du tracé."
   },
   "ui": {
     "grid": "Grille",
@@ -203,42 +181,88 @@
     }
   },
   "a11y": {
-    "screenSummary": {
-      "playArea": "La zone de jeu est un banc optique où les rayons lumineux traversent des éléments optiques tels que des lentilles, des miroirs, des séparateurs de faisceau, des réseaux et des détecteurs. Les rayons tracent leur trajet à mesure que la scène change.",
-      "controlArea": "Les commandes ajoutent des éléments optiques depuis un carrousel de composants, modifient les paramètres de l'élément sélectionné, utilisent des outils de mesure, et téléchargent ou réinitialisent la scène. Un bouton Tout réinitialiser ramène la simulation à son état initial.",
-      "interactionHint": "Ajoutez des éléments optiques depuis le carrousel et disposez-les sur le banc pour tracer les rayons lumineux à travers votre montage."
+    "intro": {
+      "screenSummary": {
+        "playArea": "La zone de jeu est un banc optique où les rayons lumineux traversent des éléments optiques tels que des lentilles, des miroirs, des séparateurs de faisceau, des réseaux et des détecteurs. Les rayons tracent leur trajet à mesure que la scène change.",
+        "controlArea": "Les commandes ajoutent des éléments optiques depuis un carrousel de composants, modifient les paramètres de l'élément sélectionné, utilisent des outils de mesure, et téléchargent ou réinitialisent la scène. Un bouton Tout réinitialiser ramène la simulation à son état initial.",
+        "interactionHint": "Ajoutez des éléments optiques depuis le carrousel et disposez-les sur le banc pour tracer les rayons lumineux à travers votre montage."
+      }
     },
-    "acquireDetector": "Acquérir la mesure du détecteur",
-    "elementProperties": "Propriétés de l’élément",
-    "rotateElement": "Faire pivoter l’élément",
-    "firstSurfaceCurvature": "Régler la courbure de la première surface",
-    "secondSurfaceCurvature": "Régler la courbure de la deuxième surface",
-    "observerRadius": "Régler le rayon de l’observateur",
-    "moveDetectorChart": "Déplacer le graphique du détecteur",
-    "wavelength": "Longueur d’onde (nm)",
-    "deselectElement": "Désélectionner l’élément",
-    "closeEditPanel": "Fermer le panneau d'édition",
-    "deleteElement": "Supprimer l'élément sélectionné",
-    "closeInfoDialog": "Fermer la boîte d'aide",
-    "carouselPage": "Parcourir les composants",
-    "resetAll": "Tout réinitialiser",
-    "dragHandle": "Poignée de glissement",
-    "dragHandleHelp": "Utilisez les flèches du clavier pour ajuster.",
-    "dragBody": "Déplacer l’élément",
-    "dragBodyHelp": "Utilisez les flèches du clavier pour déplacer.",
-    "observerHelp": "Utilisez les flèches du clavier pour déplacer l’observateur.",
-    "currentDetailsPattern": "Éléments optiques sur le banc : {{count}}. {{selection}}",
-    "selectedPattern": "Sélection : {{name}}.",
-    "noSelection": "Aucun élément sélectionné.",
-    "selectedElement": "Élément optique",
-    "responses": {
-      "elementAddedPattern": "{{name}} ajouté au banc optique.",
-      "elementRemovedPattern": "{{name}} retiré du banc optique.",
-      "elementSelectedPattern": "{{name}} sélectionné.",
-      "selectionCleared": "Sélection effacée.",
-      "actionUndone": "Action annulée.",
-      "actionRedone": "Action rétablie.",
-      "presetLoadedPattern": "Préréglage chargé : {{preset}}."
+    "lab": {
+      "screenSummary": {
+        "playArea": "La zone de jeu est un banc optique où les rayons lumineux traversent des éléments optiques tels que des lentilles, des miroirs, des séparateurs de faisceau, des réseaux et des détecteurs. Les rayons tracent leur trajet à mesure que la scène change.",
+        "controlArea": "Les commandes ajoutent des éléments optiques depuis un carrousel de composants, modifient les paramètres de l'élément sélectionné, utilisent des outils de mesure, et téléchargent ou réinitialisent la scène. Un bouton Tout réinitialiser ramène la simulation à son état initial.",
+        "interactionHint": "Ajoutez des éléments optiques depuis le carrousel et disposez-les sur le banc pour tracer les rayons lumineux à travers votre montage."
+      }
+    },
+    "presets": {
+      "screenSummary": {
+        "playArea": "La zone de jeu est un banc optique où les rayons lumineux traversent des éléments optiques tels que des lentilles, des miroirs, des séparateurs de faisceau, des réseaux et des détecteurs. Les rayons tracent leur trajet à mesure que la scène change.",
+        "controlArea": "Les commandes ajoutent des éléments optiques depuis un carrousel de composants, modifient les paramètres de l'élément sélectionné, utilisent des outils de mesure, et téléchargent ou réinitialisent la scène. Un bouton Tout réinitialiser ramène la simulation à son état initial.",
+        "interactionHint": "Ajoutez des éléments optiques depuis le carrousel et disposez-les sur le banc pour tracer les rayons lumineux à travers votre montage."
+      }
+    },
+    "diffraction": {
+      "screenSummary": {
+        "playArea": "La zone de jeu est un banc optique où les rayons lumineux traversent des éléments optiques tels que des lentilles, des miroirs, des séparateurs de faisceau, des réseaux et des détecteurs. Les rayons tracent leur trajet à mesure que la scène change.",
+        "controlArea": "Les commandes ajoutent des éléments optiques depuis un carrousel de composants, modifient les paramètres de l'élément sélectionné, utilisent des outils de mesure, et téléchargent ou réinitialisent la scène. Un bouton Tout réinitialiser ramène la simulation à son état initial.",
+        "interactionHint": "Ajoutez des éléments optiques depuis le carrousel et disposez-les sur le banc pour tracer les rayons lumineux à travers votre montage."
+      }
+    },
+    "common": {
+      "acquireDetector": "Acquérir la mesure du détecteur",
+      "elementProperties": "Propriétés de l’élément",
+      "rotateElement": "Faire pivoter l’élément",
+      "firstSurfaceCurvature": "Régler la courbure de la première surface",
+      "secondSurfaceCurvature": "Régler la courbure de la deuxième surface",
+      "observerRadius": "Régler le rayon de l’observateur",
+      "moveDetectorChart": "Déplacer le graphique du détecteur",
+      "wavelength": "Longueur d’onde (nm)",
+      "deselectElement": "Désélectionner l’élément",
+      "closeEditPanel": "Fermer le panneau d'édition",
+      "deleteElement": "Supprimer l'élément sélectionné",
+      "closeInfoDialog": "Fermer la boîte d'aide",
+      "carouselPage": "Parcourir les composants",
+      "resetAll": "Tout réinitialiser",
+      "dragHandle": "Poignée de glissement",
+      "dragHandleHelp": "Utilisez les flèches du clavier pour ajuster.",
+      "dragBody": "Déplacer l’élément",
+      "dragBodyHelp": "Utilisez les flèches du clavier pour déplacer.",
+      "observerHelp": "Utilisez les flèches du clavier pour déplacer l’observateur.",
+      "currentDetailsPattern": "Éléments optiques sur le banc : {{count}}. {{selection}}",
+      "selectedPattern": "Sélection : {{name}}.",
+      "noSelection": "Aucun élément sélectionné.",
+      "selectedElement": "Élément optique",
+      "responses": {
+        "elementAddedPattern": "{{name}} ajouté au banc optique.",
+        "elementRemovedPattern": "{{name}} retiré du banc optique.",
+        "elementSelectedPattern": "{{name}} sélectionné.",
+        "selectionCleared": "Sélection effacée.",
+        "actionUndone": "Action annulée.",
+        "actionRedone": "Action rétablie.",
+        "presetLoadedPattern": "Préréglage chargé : {{preset}}."
+      }
     }
+  },
+  "preferences": {
+    "simulation": "Simulation",
+    "snapToGrid": "Aligner sur la grille",
+    "snapToGridDescription": "Lorsque activé, les composants s'alignent sur la grille lorsqu'ils sont déplacés.",
+    "gridSpacing": "Taille de la grille",
+    "gridSpacingDescription": "Contrôle l'espacement entre les lignes de la grille (en mètres).",
+    "signConvention": "Convention de signes",
+    "signConventionDescription": "Détermine comment les signes sont attribués aux rayons de courbure. La focale est positive pour les optiques convergentes dans les deux conventions.",
+    "newCartesian": "Cartésienne moderne",
+    "newCartesianDescription": "Distances mesurées depuis l'optique le long de l'axe. La droite est positive. Lentille biconvexe : R₁ > 0, R₂ < 0.",
+    "realIsPositive": "Réel-positif (RIP)",
+    "realIsPositiveDescription": "Les distances réelles (physiques) sont positives. Lentille biconvexe : R₁ > 0, R₂ > 0.",
+    "partialReflection": "Réflexion partielle",
+    "partialReflectionDescription": "Lorsque désactivée, les surfaces en verre transmettent les rayons sans produire de rayons réfléchis par effet Fresnel.",
+    "curvatureDisplay": "Utiliser la courbure (1/R)",
+    "curvatureDisplayDescription": "Lorsque activé, les curseurs affichent la courbure κ = 1/R (m⁻¹) au lieu du rayon de courbure R (m).",
+    "lensRimBlocking": "Bloquer la lumière au bord de la lentille",
+    "lensRimBlockingDescription": "Lorsque activé, les rayons frappant le bord plat d'une lentille sphérique sont absorbés plutôt que réfractés, simulant un barillet de lentille opaque.",
+    "maxRayDepth": "Profondeur max. des rayons",
+    "maxRayDepthDescription": "Nombre maximal de réflexions ou réfractions d'un rayon avant l'arrêt du tracé."
   }
 }

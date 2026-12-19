@@ -107,7 +107,7 @@ export class TypedPrismView extends GlassView {
       tagName: "div",
       focusable: true,
       focusHighlight: Shape.circle(0, 0, ROTATION_HANDLE_RADIUS + 5),
-      accessibleName: StringManager.getInstance().getA11yStrings().rotateElementStringProperty,
+      accessibleName: StringManager.getInstance().getCommonA11yStrings().rotateElementStringProperty,
     });
     this.addChild(this.rotationHandle);
 

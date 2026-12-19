@@ -4,7 +4,7 @@
  * A line-segment blocker that absorbs all rays hitting it.
  */
 
-import { ELEMENT_CATEGORY_BLOCKER, ELEMENT_TYPE_LINE_BLOCKER } from "../../../OpticsLabStrings.js";
+import { ELEMENT_CATEGORY_BLOCKER, ELEMENT_TYPE_LINE_BLOCKER } from "../../../OpticsLabIdentifiers.js";
 import { BaseSegmentElement } from "../optics/BaseSegmentElement.js";
 import type {
   ElementCategory,

@@ -72,7 +72,7 @@ export class EditContainerNode extends Node {
       // Group property controls under a labelled landmark so screen readers
       // can navigate directly to the element-properties panel.
       tagName: "section",
-      accessibleHeading: StringManager.getInstance().getA11yStrings().elementPropertiesStringProperty,
+      accessibleHeading: StringManager.getInstance().getCommonA11yStrings().elementPropertiesStringProperty,
     });
 
     this._onRebuildView = onRebuildView;
@@ -157,7 +157,7 @@ export class EditContainerNode extends Node {
     const typeLabel: TReadOnlyProperty<string> | string = getElementLabel(element.type) ?? element.type;
     const titleText = new Text(typeLabel, { font: TITLE_FONT, fill: OpticsLabColors.overlayValueFillProperty });
 
-    const a11yStrings = StringManager.getInstance().getA11yStrings();
+    const a11yStrings = StringManager.getInstance().getCommonA11yStrings();
     const dismissBtn = new CloseButton({
       accessibleName: a11yStrings.closeEditPanelStringProperty,
       listener: onDismiss,

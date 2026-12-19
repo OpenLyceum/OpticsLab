@@ -7,7 +7,7 @@
  * The gap p3–p4 lets light through.
  */
 
-import { ELEMENT_CATEGORY_BLOCKER, ELEMENT_TYPE_APERTURE } from "../../../OpticsLabStrings.js";
+import { ELEMENT_CATEGORY_BLOCKER, ELEMENT_TYPE_APERTURE } from "../../../OpticsLabIdentifiers.js";
 import { BaseElement } from "../optics/BaseElement.js";
 import {
   type Bounds,

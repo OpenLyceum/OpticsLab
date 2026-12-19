@@ -3,7 +3,7 @@ import {
   DEFAULT_REFRACTIVE_INDEX,
   EQUILATERAL_PRISM_DEFAULT_SIZE_M,
 } from "../../../OpticsLabConstants.js";
-import { ELEMENT_TYPE_EQUILATERAL_PRISM } from "../../../OpticsLabStrings.js";
+import { ELEMENT_TYPE_EQUILATERAL_PRISM } from "../../../OpticsLabIdentifiers.js";
 import { type Point, polygonCentroid } from "../optics/Geometry.js";
 import { Glass, type GlassPathPoint } from "./Glass.js";
 
