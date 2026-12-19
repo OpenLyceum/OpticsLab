@@ -8,7 +8,7 @@
  */
 
 import { DEFAULT_FOCAL_LENGTH } from "../../../OpticsLabConstants.js";
-import { ELEMENT_CATEGORY_GLASS, ELEMENT_TYPE_IDEAL_LENS } from "../../../OpticsLabStrings.js";
+import { ELEMENT_CATEGORY_GLASS, ELEMENT_TYPE_IDEAL_LENS } from "../../../OpticsLabIdentifiers.js";
 import { BaseSegmentElement } from "../optics/BaseSegmentElement.js";
 import {
   type Point,

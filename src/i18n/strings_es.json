@@ -1,32 +1,10 @@
 {
   "title": "Laboratorio de óptica",
   "screens": {
-    "sim": "Simulación",
     "intro": "Intro",
     "lab": "Laboratorio",
     "presets": "Preajustes",
     "diffraction": "Difracción"
-  },
-  "preferences": {
-    "simulation": "Simulación",
-    "snapToGrid": "Ajustar a la cuadrícula",
-    "snapToGridDescription": "Cuando está activado, los componentes se ajustan a la cuadrícula al moverse.",
-    "gridSpacing": "Tamaño de la cuadrícula",
-    "gridSpacingDescription": "Controla el espaciado entre las líneas principales de la cuadrícula (en metros).",
-    "signConvention": "Convención de signos",
-    "signConventionDescription": "Controla cómo se asignan los signos a los radios de curvatura. La distancia focal es positiva para ópticas convergentes en ambas convenciones.",
-    "newCartesian": "Cartesiana nueva",
-    "newCartesianDescription": "Distancias medidas desde la óptica a lo largo del eje óptico. La derecha es positiva. Lente biconvexa: R₁ > 0, R₂ < 0.",
-    "realIsPositive": "Real-es-Positivo (RIP)",
-    "realIsPositiveDescription": "Las distancias reales (físicas) son positivas. Lente biconvexa: R₁ > 0, R₂ > 0.",
-    "partialReflection": "Reflexión parcial",
-    "partialReflectionDescription": "Cuando está desactivado, las superficies de vidrio transmiten los rayos sin producir rayos reflejados de Fresnel.",
-    "curvatureDisplay": "Usar curvatura (1/R)",
-    "curvatureDisplayDescription": "Cuando está activado, los controles deslizantes muestran la curvatura κ = 1/R (m⁻¹) en lugar del radio de curvatura R (m).",
-    "lensRimBlocking": "Bloquear la luz en el borde de la lente",
-    "lensRimBlockingDescription": "Cuando está activado, los rayos que golpean el borde plano de una lente esférica se absorben en lugar de refractarse, simulando un barril de lente opaco.",
-    "maxRayDepth": "Profundidad máxima de rayos",
-    "maxRayDepthDescription": "Número máximo de veces que un rayo puede reflejarse o refractarse antes de que se detenga el trazado."
   },
   "ui": {
     "grid": "Cuadrícula",
@@ -203,42 +181,88 @@
     }
   },
   "a11y": {
-    "screenSummary": {
-      "playArea": "El área de juego es un banco óptico donde los rayos de luz viajan a través de elementos ópticos como lentes, espejos, divisores de haz, redes de difracción y detectores. Los rayos trazan sus trayectorias a medida que cambia la escena.",
-      "controlArea": "Los controles agregan elementos ópticos desde un carrusel de componentes, editan los parámetros del elemento seleccionado, usan herramientas de medición, y descargan o reinician la escena. Un botón Restablecer todo devuelve la simulación a su estado inicial.",
-      "interactionHint": "Agrega elementos ópticos desde el carrusel y colócalos en el banco para trazar los rayos de luz a través de tu montaje."
+    "intro": {
+      "screenSummary": {
+        "playArea": "El área de juego es un banco óptico donde los rayos de luz viajan a través de elementos ópticos como lentes, espejos, divisores de haz, redes de difracción y detectores. Los rayos trazan sus trayectorias a medida que cambia la escena.",
+        "controlArea": "Los controles agregan elementos ópticos desde un carrusel de componentes, editan los parámetros del elemento seleccionado, usan herramientas de medición, y descargan o reinician la escena. Un botón Restablecer todo devuelve la simulación a su estado inicial.",
+        "interactionHint": "Agrega elementos ópticos desde el carrusel y colócalos en el banco para trazar los rayos de luz a través de tu montaje."
+      }
     },
-    "acquireDetector": "Adquirir lectura del detector",
-    "elementProperties": "Propiedades del elemento",
-    "rotateElement": "Girar el elemento",
-    "firstSurfaceCurvature": "Ajustar la curvatura de la primera superficie",
-    "secondSurfaceCurvature": "Ajustar la curvatura de la segunda superficie",
-    "observerRadius": "Ajustar el radio del observador",
-    "moveDetectorChart": "Mover el gráfico del detector",
-    "wavelength": "Longitud de onda (nm)",
-    "deselectElement": "Anular la selección del elemento",
-    "closeEditPanel": "Cerrar el panel de edición",
-    "deleteElement": "Eliminar el elemento seleccionado",
-    "closeInfoDialog": "Cerrar el cuadro de ayuda",
-    "carouselPage": "Explorar componentes",
-    "resetAll": "Restablecer todo",
-    "dragHandle": "Controlador de arrastre",
-    "dragHandleHelp": "Usa las flechas del teclado para ajustar.",
-    "dragBody": "Mover elemento",
-    "dragBodyHelp": "Usa las flechas del teclado para mover.",
-    "observerHelp": "Usa las flechas del teclado para mover al observador.",
-    "currentDetailsPattern": "Elementos ópticos en el banco: {{count}}. {{selection}}",
-    "selectedPattern": "Selección: {{name}}.",
-    "noSelection": "Ningún elemento seleccionado.",
-    "selectedElement": "Elemento óptico",
-    "responses": {
-      "elementAddedPattern": "{{name}} añadido al banco óptico.",
-      "elementRemovedPattern": "{{name}} eliminado del banco óptico.",
-      "elementSelectedPattern": "{{name}} seleccionado.",
-      "selectionCleared": "Selección borrada.",
-      "actionUndone": "Acción deshecha.",
-      "actionRedone": "Acción rehecha.",
-      "presetLoadedPattern": "Preajuste cargado: {{preset}}."
+    "lab": {
+      "screenSummary": {
+        "playArea": "El área de juego es un banco óptico donde los rayos de luz viajan a través de elementos ópticos como lentes, espejos, divisores de haz, redes de difracción y detectores. Los rayos trazan sus trayectorias a medida que cambia la escena.",
+        "controlArea": "Los controles agregan elementos ópticos desde un carrusel de componentes, editan los parámetros del elemento seleccionado, usan herramientas de medición, y descargan o reinician la escena. Un botón Restablecer todo devuelve la simulación a su estado inicial.",
+        "interactionHint": "Agrega elementos ópticos desde el carrusel y colócalos en el banco para trazar los rayos de luz a través de tu montaje."
+      }
+    },
+    "presets": {
+      "screenSummary": {
+        "playArea": "El área de juego es un banco óptico donde los rayos de luz viajan a través de elementos ópticos como lentes, espejos, divisores de haz, redes de difracción y detectores. Los rayos trazan sus trayectorias a medida que cambia la escena.",
+        "controlArea": "Los controles agregan elementos ópticos desde un carrusel de componentes, editan los parámetros del elemento seleccionado, usan herramientas de medición, y descargan o reinician la escena. Un botón Restablecer todo devuelve la simulación a su estado inicial.",
+        "interactionHint": "Agrega elementos ópticos desde el carrusel y colócalos en el banco para trazar los rayos de luz a través de tu montaje."
+      }
+    },
+    "diffraction": {
+      "screenSummary": {
+        "playArea": "El área de juego es un banco óptico donde los rayos de luz viajan a través de elementos ópticos como lentes, espejos, divisores de haz, redes de difracción y detectores. Los rayos trazan sus trayectorias a medida que cambia la escena.",
+        "controlArea": "Los controles agregan elementos ópticos desde un carrusel de componentes, editan los parámetros del elemento seleccionado, usan herramientas de medición, y descargan o reinician la escena. Un botón Restablecer todo devuelve la simulación a su estado inicial.",
+        "interactionHint": "Agrega elementos ópticos desde el carrusel y colócalos en el banco para trazar los rayos de luz a través de tu montaje."
+      }
+    },
+    "common": {
+      "acquireDetector": "Adquirir lectura del detector",
+      "elementProperties": "Propiedades del elemento",
+      "rotateElement": "Girar el elemento",
+      "firstSurfaceCurvature": "Ajustar la curvatura de la primera superficie",
+      "secondSurfaceCurvature": "Ajustar la curvatura de la segunda superficie",
+      "observerRadius": "Ajustar el radio del observador",
+      "moveDetectorChart": "Mover el gráfico del detector",
+      "wavelength": "Longitud de onda (nm)",
+      "deselectElement": "Anular la selección del elemento",
+      "closeEditPanel": "Cerrar el panel de edición",
+      "deleteElement": "Eliminar el elemento seleccionado",
+      "closeInfoDialog": "Cerrar el cuadro de ayuda",
+      "carouselPage": "Explorar componentes",
+      "resetAll": "Restablecer todo",
+      "dragHandle": "Controlador de arrastre",
+      "dragHandleHelp": "Usa las flechas del teclado para ajustar.",
+      "dragBody": "Mover elemento",
+      "dragBodyHelp": "Usa las flechas del teclado para mover.",
+      "observerHelp": "Usa las flechas del teclado para mover al observador.",
+      "currentDetailsPattern": "Elementos ópticos en el banco: {{count}}. {{selection}}",
+      "selectedPattern": "Selección: {{name}}.",
+      "noSelection": "Ningún elemento seleccionado.",
+      "selectedElement": "Elemento óptico",
+      "responses": {
+        "elementAddedPattern": "{{name}} añadido al banco óptico.",
+        "elementRemovedPattern": "{{name}} eliminado del banco óptico.",
+        "elementSelectedPattern": "{{name}} seleccionado.",
+        "selectionCleared": "Selección borrada.",
+        "actionUndone": "Acción deshecha.",
+        "actionRedone": "Acción rehecha.",
+        "presetLoadedPattern": "Preajuste cargado: {{preset}}."
+      }
     }
+  },
+  "preferences": {
+    "simulation": "Simulación",
+    "snapToGrid": "Ajustar a la cuadrícula",
+    "snapToGridDescription": "Cuando está activado, los componentes se ajustan a la cuadrícula al moverse.",
+    "gridSpacing": "Tamaño de la cuadrícula",
+    "gridSpacingDescription": "Controla el espaciado entre las líneas principales de la cuadrícula (en metros).",
+    "signConvention": "Convención de signos",
+    "signConventionDescription": "Controla cómo se asignan los signos a los radios de curvatura. La distancia focal es positiva para ópticas convergentes en ambas convenciones.",
+    "newCartesian": "Cartesiana nueva",
+    "newCartesianDescription": "Distancias medidas desde la óptica a lo largo del eje óptico. La derecha es positiva. Lente biconvexa: R₁ > 0, R₂ < 0.",
+    "realIsPositive": "Real-es-Positivo (RIP)",
+    "realIsPositiveDescription": "Las distancias reales (físicas) son positivas. Lente biconvexa: R₁ > 0, R₂ > 0.",
+    "partialReflection": "Reflexión parcial",
+    "partialReflectionDescription": "Cuando está desactivado, las superficies de vidrio transmiten los rayos sin producir rayos reflejados de Fresnel.",
+    "curvatureDisplay": "Usar curvatura (1/R)",
+    "curvatureDisplayDescription": "Cuando está activado, los controles deslizantes muestran la curvatura κ = 1/R (m⁻¹) en lugar del radio de curvatura R (m).",
+    "lensRimBlocking": "Bloquear la luz en el borde de la lente",
+    "lensRimBlockingDescription": "Cuando está activado, los rayos que golpean el borde plano de una lente esférica se absorben en lugar de refractarse, simulando un barril de lente opaco.",
+    "maxRayDepth": "Profundidad máxima de rayos",
+    "maxRayDepthDescription": "Número máximo de veces que un rayo puede reflejarse o refractarse antes de que se detenga el trazado."
   }
 }

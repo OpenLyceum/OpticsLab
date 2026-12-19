@@ -6,7 +6,7 @@
  */
 
 import { DEFAULT_REFRACTIVE_INDEX } from "../../../OpticsLabConstants.js";
-import { ELEMENT_TYPE_PLANO_CONCAVE_LENS } from "../../../OpticsLabStrings.js";
+import { ELEMENT_TYPE_PLANO_CONCAVE_LENS } from "../../../OpticsLabIdentifiers.js";
 import type { Point } from "../optics/Geometry.js";
 import { SphericalLens } from "./SphericalLens.js";
 

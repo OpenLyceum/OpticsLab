@@ -14,7 +14,7 @@ export class LabScreen extends Screen<LabModel, LabScreenView> {
         new LabScreenView(
           model,
           options.opticsLabPreferences,
-          { tandem: options.tandem.createTandem("view") },
+          { tandem: options.tandem.createTandem("view"), screenKey: "lab" },
           options.carouselComponents,
         ),
       optionize<OpticsLabScreenOptions, EmptySelfOptions, ScreenOptions>()(

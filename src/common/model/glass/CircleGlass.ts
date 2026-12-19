@@ -7,7 +7,7 @@
  */
 
 import { DEFAULT_REFRACTIVE_INDEX } from "../../../OpticsLabConstants.js";
-import { ELEMENT_TYPE_CIRCLE_GLASS } from "../../../OpticsLabStrings.js";
+import { ELEMENT_TYPE_CIRCLE_GLASS } from "../../../OpticsLabIdentifiers.js";
 import {
   type Bounds,
   circle,

@@ -132,7 +132,7 @@ export function createHandle(
   modelViewTransform: ModelViewTransform2,
   handlesVisibleProperty: TReadOnlyProperty<boolean>,
 ): Circle {
-  const a11y = StringManager.getInstance().getA11yStrings();
+  const a11y = StringManager.getInstance().getCommonA11yStrings();
   const handle = new (InteractiveHighlighting(Circle))(HANDLE_RADIUS, {
     x: modelViewTransform.modelToViewX(p.x),
     y: modelViewTransform.modelToViewY(p.y),
@@ -562,7 +562,7 @@ export function attachTranslationDrag(
   // arrow keys (RichDragListener's built-in keyboard drag) to move the element.
   bodyNode.tagName = "div";
   bodyNode.focusable = true;
-  const a11y = StringManager.getInstance().getA11yStrings();
+  const a11y = StringManager.getInstance().getCommonA11yStrings();
   bodyNode.accessibleName = a11y.dragBodyStringProperty;
   bodyNode.accessibleHelpText = a11y.dragBodyHelpStringProperty;
 

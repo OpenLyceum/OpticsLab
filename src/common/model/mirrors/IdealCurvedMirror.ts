@@ -7,7 +7,7 @@
  */
 
 import { DEFAULT_FOCAL_LENGTH } from "../../../OpticsLabConstants.js";
-import { ELEMENT_CATEGORY_MIRROR, ELEMENT_TYPE_IDEAL_MIRROR } from "../../../OpticsLabStrings.js";
+import { ELEMENT_CATEGORY_MIRROR, ELEMENT_TYPE_IDEAL_MIRROR } from "../../../OpticsLabIdentifiers.js";
 import { BaseSegmentElement } from "../optics/BaseSegmentElement.js";
 import {
   distanceSquared,

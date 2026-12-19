@@ -22,7 +22,7 @@ import {
   CONT_SPECTRUM_DEFAULT_WL_MIN_NM,
   CONT_SPECTRUM_DEFAULT_WL_STEP_NM,
 } from "../../../OpticsLabConstants.js";
-import { ELEMENT_TYPE_CONTINUOUS_SPECTRUM_SOURCE } from "../../../OpticsLabStrings.js";
+import { ELEMENT_TYPE_CONTINUOUS_SPECTRUM_SOURCE } from "../../../OpticsLabIdentifiers.js";
 import type { Bounds, Point } from "../optics/Geometry.js";
 import { normalize, point, pointsBounds, subtract } from "../optics/Geometry.js";
 import { BRIGHTNESS_NORMALIZE, POLARIZATION_SPLIT } from "../optics/OpticsConstants.js";

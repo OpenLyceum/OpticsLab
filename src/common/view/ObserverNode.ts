@@ -72,7 +72,7 @@ export class ObserverNode extends Node {
     this.centerDot.tagName = "div";
     this.centerDot.focusable = true;
     this.centerDot.accessibleName = StringManager.getInstance().getUIStrings().observerLabelStringProperty;
-    this.centerDot.accessibleHelpText = StringManager.getInstance().getA11yStrings().observerHelpStringProperty;
+    this.centerDot.accessibleHelpText = StringManager.getInstance().getCommonA11yStrings().observerHelpStringProperty;
 
     this.labelNode = new Text(StringManager.getInstance().getUIStrings().observerLabelStringProperty, {
       font: FONT_11PX,
@@ -87,7 +87,7 @@ export class ObserverNode extends Node {
       tagName: "div",
       focusable: true,
       focusHighlight: Shape.circle(0, 0, OBSERVER_RIM_HANDLE_RADIUS_PX + 5),
-      accessibleName: StringManager.getInstance().getA11yStrings().observerRadiusStringProperty,
+      accessibleName: StringManager.getInstance().getCommonA11yStrings().observerRadiusStringProperty,
     });
 
     this.addChild(this.radiusCircle);

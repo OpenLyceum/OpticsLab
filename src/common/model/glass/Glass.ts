@@ -15,7 +15,7 @@
  */
 
 import { DEFAULT_CAUCHY_B, DEFAULT_REFRACTIVE_INDEX } from "../../../OpticsLabConstants.js";
-import { ELEMENT_TYPE_GLASS } from "../../../OpticsLabStrings.js";
+import { ELEMENT_TYPE_GLASS } from "../../../OpticsLabIdentifiers.js";
 import {
   arcBounds,
   type Bounds,

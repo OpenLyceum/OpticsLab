@@ -3,7 +3,7 @@ import {
   DEFAULT_REFRACTIVE_INDEX,
   RIGHT_ANGLE_PRISM_DEFAULT_LEG_LENGTH_M,
 } from "../../../OpticsLabConstants.js";
-import { ELEMENT_TYPE_RIGHT_ANGLE_PRISM } from "../../../OpticsLabStrings.js";
+import { ELEMENT_TYPE_RIGHT_ANGLE_PRISM } from "../../../OpticsLabIdentifiers.js";
 import { type Point, polygonCentroid } from "../optics/Geometry.js";
 import { Glass, type GlassPathPoint } from "./Glass.js";
 

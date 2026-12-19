@@ -33,7 +33,7 @@ import {
   FIBER_SAMPLES_PER_SEGMENT,
   FIBER_SPLINE_TENSION,
 } from "../../../OpticsLabConstants.js";
-import { ELEMENT_TYPE_FIBER_CORE_GLASS, ELEMENT_TYPE_FIBER_OPTIC } from "../../../OpticsLabStrings.js";
+import { ELEMENT_TYPE_FIBER_CORE_GLASS, ELEMENT_TYPE_FIBER_OPTIC } from "../../../OpticsLabIdentifiers.js";
 import { Glass, type GlassPathPoint } from "../glass/Glass.js";
 import type { Point } from "../optics/Geometry.js";
 import type {

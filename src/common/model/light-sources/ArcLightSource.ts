@@ -10,7 +10,7 @@
 
 import { dotRandom, roundSymmetric } from "scenerystack/dot";
 import { DEFAULT_ARC_BRIGHTNESS, DEFAULT_ARC_CONE_HALF_ANGLE_RAD } from "../../../OpticsLabConstants.js";
-import { ELEMENT_TYPE_ARC_SOURCE } from "../../../OpticsLabStrings.js";
+import { ELEMENT_TYPE_ARC_SOURCE } from "../../../OpticsLabIdentifiers.js";
 import type { Bounds, Point } from "../optics/Geometry.js";
 import { normalize, point } from "../optics/Geometry.js";
 import { BRIGHTNESS_CONTINUOUS_THRESHOLD, RAY_DENSITY_SCALE } from "../optics/OpticsConstants.js";

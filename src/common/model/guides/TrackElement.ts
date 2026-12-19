@@ -6,7 +6,7 @@
  * for other optical elements dragged near it.
  */
 
-import { ELEMENT_CATEGORY_GUIDE, ELEMENT_TYPE_TRACK } from "../../../OpticsLabStrings.js";
+import { ELEMENT_CATEGORY_GUIDE, ELEMENT_TYPE_TRACK } from "../../../OpticsLabIdentifiers.js";
 import { BaseSegmentElement } from "../optics/BaseSegmentElement.js";
 import type { ElementCategory, IntersectionResult, SimulationRay } from "../optics/OpticsTypes.js";
 

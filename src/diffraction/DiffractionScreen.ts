@@ -14,7 +14,7 @@ export class DiffractionScreen extends Screen<DiffractionModel, DiffractionScree
         new DiffractionScreenView(
           model,
           options.opticsLabPreferences,
-          { tandem: options.tandem.createTandem("view") },
+          { tandem: options.tandem.createTandem("view"), screenKey: "diffraction" },
           options.carouselComponents,
         ),
       optionize<OpticsLabScreenOptions, EmptySelfOptions, ScreenOptions>()(

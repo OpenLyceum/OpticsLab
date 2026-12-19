@@ -45,7 +45,7 @@ import {
   ELEMENT_TYPE_SPHERICAL_LENS,
   ELEMENT_TYPE_TRACK,
   ELEMENT_TYPE_TRANSMISSION_GRATING,
-} from "../../../OpticsLabStrings.js";
+} from "../../../OpticsLabIdentifiers.js";
 import { ApertureElement } from "../blockers/ApertureElement.js";
 import { LineBlocker } from "../blockers/LineBlocker.js";
 import { DetectorElement } from "../detectors/DetectorElement.js";

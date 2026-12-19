@@ -243,7 +243,7 @@ export function createComponentCarousel(
     buttonOptions: {
       // Carousel gives both page buttons the same options and exposes no per-button handle, so they
       // share one name. Distinct previous/next names would need an upstream Carousel change.
-      accessibleName: StringManager.getInstance().getA11yStrings().carouselPageStringProperty,
+      accessibleName: StringManager.getInstance().getCommonA11yStrings().carouselPageStringProperty,
       baseColor: OpticsLabColors.carouselButtonBaseColorProperty,
       arrowPathOptions: {
         stroke: OpticsLabColors.carouselArrowStrokeProperty,

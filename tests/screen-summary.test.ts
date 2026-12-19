@@ -13,7 +13,7 @@ it("summarizes bench edits, selection, and locale changes", () => {
   vi.spyOn(window.phet["chipper"], "checkAndRemapLocale").mockImplementation((locale) => locale);
   const scene = new OpticsScene(Tandem.OPT_OUT);
   const selected = new Property<OpticalElement | null>(null);
-  const summary = new OpticsLabScreenSummaryContent(scene, selected);
+  const summary = new OpticsLabScreenSummaryContent(scene, selected, "lab");
   const mirror = createDefaultElement("arcMirror", 0, 0);
   try {
     expect(summary.getVoicingDetailsString()).toBe("Optical elements on the bench: 0. No element selected.");
@@ -22,7 +22,7 @@ it("summarizes bench edits, selection, and locale changes", () => {
     expect(summary.getVoicingDetailsString()).toContain("bench: 1. Selected:");
     for (const locale of ["fr", "es", "en"] as const) {
       localeProperty.value = locale;
-      const label = StringManager.getInstance().getElementTypeNameProperty(mirror.type)?.value;
+      const label = StringManager.getInstance().getElementTypeNameStrings().get(mirror.type)?.value;
       expect(label).toBeTruthy();
       expect(summary.getVoicingDetailsString()).toContain(label);
     }

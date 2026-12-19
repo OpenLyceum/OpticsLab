@@ -1,10 +1,10 @@
 /**
- * OpticsLabStrings.ts
+ * OpticsLabIdentifiers.ts
  *
- * Central repository for every named string constant used across the
- * OpticsLab simulation.  Localised UI strings belong in strings_en.json
- * (and sibling locale files); the constants here are machine-readable
- * identifiers that must remain stable across versions because they appear
+ * Central repository for every machine-readable identifier constant used
+ * across the OpticsLab simulation (not UI text).  Localised UI strings
+ * belong in strings_en.json (and sibling locale files); the constants here
+ * are identifiers that must remain stable across versions because they appear
  * in serialised scene files, PhET-iO state, and tandem trees.
  *
  * Sections
@@ -171,7 +171,7 @@ export const TANDEM_DIFFRACTION_SCREEN = "diffractionScreen";
 
 // ─────────────────────────────────────────────────────────────────────────────
 
-OpticsLabNamespace.register("OpticsLabStrings", {
+OpticsLabNamespace.register("OpticsLabIdentifiers", {
   ELEMENT_TYPE_POINT_SOURCE,
   ELEMENT_TYPE_BEAM,
   ELEMENT_TYPE_DIVERGENT_BEAM,

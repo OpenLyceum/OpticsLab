@@ -12,7 +12,7 @@
  */
 
 import { GRATING_DEFAULT_DUTY_CYCLE, GRATING_DEFAULT_LINES_DENSITY } from "../../../OpticsLabConstants.js";
-import { ELEMENT_CATEGORY_GLASS, ELEMENT_TYPE_TRANSMISSION_GRATING } from "../../../OpticsLabStrings.js";
+import { ELEMENT_CATEGORY_GLASS, ELEMENT_TYPE_TRANSMISSION_GRATING } from "../../../OpticsLabIdentifiers.js";
 import { BaseSegmentElement } from "../optics/BaseSegmentElement.js";
 import type { Point } from "../optics/Geometry.js";
 import type {

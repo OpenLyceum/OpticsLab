@@ -244,14 +244,14 @@ export class InfoDialogNode extends Node {
   public constructor() {
     super({ visible: false });
 
-    const strings = StringManager.getInstance().getInfoDialog();
+    const strings = StringManager.getInstance().getInfoDialogStrings();
 
     const titleText = new Text(strings.titleStringProperty, {
       font: TITLE_FONT,
       fill: OpticsLabColors.overlayValueFillProperty,
     });
     const closeButton = new CloseButton({
-      accessibleName: StringManager.getInstance().getA11yStrings().closeInfoDialogStringProperty,
+      accessibleName: StringManager.getInstance().getCommonA11yStrings().closeInfoDialogStringProperty,
       listener: () => {
         this.visible = false;
       },

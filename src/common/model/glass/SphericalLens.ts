@@ -32,7 +32,7 @@ import {
   SPHERICAL_LENS_THICKNESS_MIN_M,
   SPHERICAL_LENS_THICKNESS_SCALE,
 } from "../../../OpticsLabConstants.js";
-import { ELEMENT_TYPE_SPHERICAL_LENS } from "../../../OpticsLabStrings.js";
+import { ELEMENT_TYPE_SPHERICAL_LENS } from "../../../OpticsLabIdentifiers.js";
 import {
   distance,
   distanceSquared,

@@ -29,7 +29,7 @@ import { InfoDialogNode } from "./InfoDialogNode.js";
 import { ObserverNode } from "./ObserverNode.js";
 import { createOpticalElementView, type OpticalElementView } from "./OpticalElementViewFactory.js";
 import { EDIT_HOTKEYS, TOOL_HOTKEYS } from "./OpticsLabHotkeys.js";
-import { OpticsLabScreenSummaryContent } from "./OpticsLabScreenSummaryContent.js";
+import { type OpticsLabScreenKey, OpticsLabScreenSummaryContent } from "./OpticsLabScreenSummaryContent.js";
 import { RayPropagationView } from "./RayPropagationView.js";
 import { sceneHistoryRegistry } from "./SceneHistoryRegistry.js";
 import { downloadSceneSVG } from "./SceneSVGExporter.js";
@@ -73,7 +73,10 @@ function syncBidirectional<T>(
   });
 }
 
-export type RayTracingCommonViewOptions = ScreenViewOptions;
+export type RayTracingCommonViewOptions = ScreenViewOptions & {
+  /** Selects the `a11y.<screenKey>` strings (screen summary) for this screen. */
+  screenKey: OpticsLabScreenKey;
+};
 
 export class RayTracingCommonView extends ScreenView {
   private readonly model: RayTracingCommonModel;
@@ -135,7 +138,7 @@ export class RayTracingCommonView extends ScreenView {
   public constructor(
     model: RayTracingCommonModel,
     _opticsLabPreferences: OpticsLabPreferencesModel,
-    providedOptions?: RayTracingCommonViewOptions,
+    providedOptions: RayTracingCommonViewOptions,
     carouselComponents?: ComponentKey[],
   ) {
     const selectedElementProperty = new Property<OpticalElement | null>(null, {
@@ -147,11 +150,12 @@ export class RayTracingCommonView extends ScreenView {
 
     // Register the accessible screen summary (Interactive Description), shared by
     // all OpticsLab screens via this common view.
-    const options = optionize<RayTracingCommonViewOptions, EmptySelfOptions, ScreenViewOptions>()(
+    const { screenKey, ...screenViewOptions } = providedOptions;
+    const options = optionize<ScreenViewOptions, EmptySelfOptions, ScreenViewOptions>()(
       {
-        screenSummaryContent: new OpticsLabScreenSummaryContent(model.scene, selectedElementProperty),
+        screenSummaryContent: new OpticsLabScreenSummaryContent(model.scene, selectedElementProperty, screenKey),
       },
-      providedOptions,
+      screenViewOptions,
     );
     super(options);
 
@@ -159,9 +163,10 @@ export class RayTracingCommonView extends ScreenView {
     const tandem = options?.tandem;
     const stringManager = StringManager.getInstance();
     const uiStrings = stringManager.getUIStrings();
-    const a11yStrings = stringManager.getA11yStrings();
+    const a11yStrings = stringManager.getCommonA11yStrings();
     const getElementName = (element: OpticalElement): string =>
-      stringManager.getElementTypeNameProperty(element.type)?.value ?? a11yStrings.selectedElementStringProperty.value;
+      stringManager.getElementTypeNameStrings().get(element.type)?.value ??
+      a11yStrings.selectedElementStringProperty.value;
     const elementChangeUtterance = new Utterance();
     const selectionUtterance = new Utterance();
     const historyUtterance = new Utterance();
@@ -501,7 +506,7 @@ export class RayTracingCommonView extends ScreenView {
         toolsPanel.reset();
       },
       ...(tandem && { tandem: tandem.createTandem("resetAllButton") }),
-      accessibleName: StringManager.getInstance().getA11yStrings().resetAllStringProperty,
+      accessibleName: StringManager.getInstance().getCommonA11yStrings().resetAllStringProperty,
     });
     this.addChild(resetAllButton);
 
@@ -794,8 +799,8 @@ export class RayTracingCommonView extends ScreenView {
     // Give each element an accessible name so screen readers can identify it.
     // Internal types without a carousel label use the same fallback as the screen summary.
     view.accessibleName =
-      StringManager.getInstance().getElementTypeNameProperty(element.type) ??
-      StringManager.getInstance().getA11yStrings().selectedElementStringProperty;
+      StringManager.getInstance().getElementTypeNameStrings().get(element.type) ??
+      StringManager.getInstance().getCommonA11yStrings().selectedElementStringProperty;
 
     const SelectThis = (): void => {
       this.selectedElementProperty.value = element;

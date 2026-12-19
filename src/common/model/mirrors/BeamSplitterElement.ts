@@ -8,7 +8,7 @@
  */
 
 import { DEFAULT_BEAM_SPLITTER_TRANSMIT } from "../../../OpticsLabConstants.js";
-import { ELEMENT_CATEGORY_MIRROR, ELEMENT_TYPE_BEAM_SPLITTER } from "../../../OpticsLabStrings.js";
+import { ELEMENT_CATEGORY_MIRROR, ELEMENT_TYPE_BEAM_SPLITTER } from "../../../OpticsLabIdentifiers.js";
 
 import { BaseSegmentElement } from "../optics/BaseSegmentElement.js";
 import { dot, normalize, type Point, point } from "../optics/Geometry.js";

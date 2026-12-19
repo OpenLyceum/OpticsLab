@@ -6,7 +6,7 @@
  */
 
 import { DEFAULT_SINGLE_RAY_BRIGHTNESS } from "../../../OpticsLabConstants.js";
-import { ELEMENT_TYPE_SINGLE_RAY } from "../../../OpticsLabStrings.js";
+import { ELEMENT_TYPE_SINGLE_RAY } from "../../../OpticsLabIdentifiers.js";
 
 import type { Bounds, Point } from "../optics/Geometry.js";
 import { normalize, point, pointsBounds, subtract } from "../optics/Geometry.js";

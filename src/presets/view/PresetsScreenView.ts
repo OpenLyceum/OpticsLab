@@ -21,7 +21,7 @@ export class PresetsScreenView extends RayTracingCommonView {
   public constructor(
     model: PresetsModel,
     opticsLabPreferences: OpticsLabPreferencesModel,
-    providedOptions?: PresetsScreenViewOptions,
+    providedOptions: PresetsScreenViewOptions,
     carouselComponents?: ComponentKey[],
   ) {
     const options = optionize<PresetsScreenViewOptions, EmptySelfOptions, RayTracingCommonViewOptions>()(
@@ -83,7 +83,7 @@ export class PresetsScreenView extends RayTracingCommonView {
     // ── Sync views when preset changes ───────────────────────────────────────
     // The model listener already clears + adds elements. We need to rebuild
     // the view layer to match.
-    const a11yResponses = StringManager.getInstance().getA11yStrings().responses;
+    const a11yResponses = StringManager.getInstance().getCommonA11yStrings().responses;
     const presetUtterance = new Utterance();
     model.selectedPresetProperty.lazyLink((presetId) => {
       // Clear existing element views (same as reset()).

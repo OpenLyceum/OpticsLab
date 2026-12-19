@@ -14,7 +14,7 @@ export class IntroScreen extends Screen<IntroModel, IntroScreenView> {
         new IntroScreenView(
           model,
           options.opticsLabPreferences,
-          { tandem: options.tandem.createTandem("view") },
+          { tandem: options.tandem.createTandem("view"), screenKey: "intro" },
           options.carouselComponents,
         ),
       optionize<OpticsLabScreenOptions, EmptySelfOptions, ScreenOptions>()(

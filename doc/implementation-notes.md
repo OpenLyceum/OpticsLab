@@ -41,7 +41,7 @@ src/lab/   LabModel, LabScreenView, LabScreen
 src/presets/ PresetsModel, PresetScenes, PresetsScreenView, PresetsScreen
 src/diffraction/ DiffractionModel, DiffractionScreenView, DiffractionScreen
 
-src/OpticsLabConstants.ts / OpticsLabColors.ts / OpticsLabStrings.ts
+src/OpticsLabConstants.ts / OpticsLabColors.ts / OpticsLabIdentifiers.ts
 src/preferences/ OpticsLabPreferencesModel, opticsLabQueryParameters
 ```
 

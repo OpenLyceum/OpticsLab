@@ -8,7 +8,7 @@
 
 import { dotRandom, roundSymmetric } from "scenerystack/dot";
 import { DEFAULT_BEAM_BRIGHTNESS } from "../../../OpticsLabConstants.js";
-import { ELEMENT_TYPE_BEAM } from "../../../OpticsLabStrings.js";
+import { ELEMENT_TYPE_BEAM } from "../../../OpticsLabIdentifiers.js";
 
 import type { Bounds, Point } from "../optics/Geometry.js";
 import { distance, normalize, point, pointsBounds, subtract } from "../optics/Geometry.js";

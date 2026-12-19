@@ -4,7 +4,7 @@ import {
   SLAB_GLASS_DEFAULT_HEIGHT_M,
   SLAB_GLASS_DEFAULT_WIDTH_M,
 } from "../../../OpticsLabConstants.js";
-import { ELEMENT_TYPE_SLAB_GLASS } from "../../../OpticsLabStrings.js";
+import { ELEMENT_TYPE_SLAB_GLASS } from "../../../OpticsLabIdentifiers.js";
 import type { Point } from "../optics/Geometry.js";
 import { DimensionalGlass } from "./DimensionalGlass.js";
 import type { GlassPathPoint } from "./Glass.js";
