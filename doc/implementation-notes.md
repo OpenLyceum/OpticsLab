@@ -1,129 +1,120 @@
-# Implementation Notes - OpticsLab
+# OpticsLab — Implementation Notes
 
-Developer-facing notes on the architecture. The physics is documented for educators in
-[model.md](./model.md).
+Notes for maintainers. The physics is described for educators in [model.md](./model.md).
 
-## Architecture Overview
+## Architecture
 
-OpticsLab is a four-screen SceneryStack geometric-optics sim. Shared ray tracing lives under
-`src/common/`; each screen wires a thin model/view pair and a component carousel list in `main.ts`.
+Four screens (Intro, Lab, Presets, Diffraction) are thin subclasses of one shared stack under
+`src/common/`. `src/main.ts` builds two carousel lists, `standardComponents` (Intro, Lab, Presets;
+`fiberOptic` only when `?enabledOpticalFiber` is true, the default) and `diffractionComponents`
+(gratings plus a few sources, aperture, detector, flat mirror, line blocker, track), and passes
+them to each screen. `IntroModel`, `LabModel` and `DiffractionModel` add nothing to
+`RayTracingCommonModel`; only `PresetsModel` adds state (`selectedPresetProperty`).
 
 ```
 src/common/model/
-  ├─ RayTracingCommonModel.ts    scene handle, preferences hooks
-  ├─ optics/
-  │   ├─ OpticsScene.ts          elements[], settings, invalidate/simulate, JSON, PhET-iO group
-  │   ├─ RayTracer.ts            BFS queue, max depth, brightness cutoff, view modes
-  │   ├─ OpticsTypes.ts          OpticalElement contract, SimulationRay, TraceResult
-  │   ├─ Geometry.ts             intersections, Snell/Fresnel helpers
-  │   ├─ SpatialIndex.ts         accelerate intersection queries
-  │   ├─ elementSerialization.ts / CommandHistory.ts
-  │   └─ BaseElement.ts, OpticalElementPhetioObject.ts
-  ├─ glass/          BaseGlass (Snell + Fresnel + Cauchy), lenses, prisms, slabs, …
-  ├─ mirrors/        flat, arc, parabolic, ideal curved, beam splitter, …
-  ├─ light-sources/  beam, point, arc, continuous spectrum, single ray, …
-  ├─ blockers/       line blocker, aperture
-  ├─ gratings/       transmission/reflection + gratingRayInteraction
-  ├─ detectors/      DetectorElement, acquisition buffers
-  └─ fiber/          FiberOpticElement
-
+  RayTracingCommonModel.ts     owns one OpticsScene; seeds maxRayDepth from the query parameter
+  ComponentFactory.ts          carousel key → new element
+  optics/
+    OpticsScene.ts             elements, settings Properties, invalidate()/simulate() with a cached TraceResult
+    RayTracer.ts               BFS over rays: depth / brightness / segment caps, view modes, truncation
+    OpticsTypes.ts             OpticalElement contract, SimulationRay, TraceResult, ViewMode
+    Geometry.ts, SpatialIndex.ts
+    elementSerialization.ts, CommandHistory.ts
+  glass/  mirrors/  light-sources/  blockers/  gratings/  detectors/  fiber/  guides/
 src/common/view/
-  ├─ RayTracingCommonView.ts     MVT, carousel, edit panel, simulate each frame
-  ├─ RayPropagationView.ts       CanvasNode draws TracedSegment[]
-  ├─ ElementRegistry.ts          ONLY dispatch: guard → createView → buildEditControls
-  ├─ OpticalElementViewFactory.ts / EditControlFactory.ts   thin wrappers
-  ├─ ComponentCarousel.ts        toolbox → new element constructors
-  ├─ BaseOpticalElementView.ts   drag, handles, rebuildEmitter
-  └─ {glass,mirrors,light-sources,…}/   one view node per element family
-
-src/intro/ IntroModel, IntroScreenView, IntroScreen
-src/lab/   LabModel, LabScreenView, LabScreen
-src/presets/ PresetsModel, PresetScenes, PresetsScreenView, PresetsScreen
-src/diffraction/ DiffractionModel, DiffractionScreenView, DiffractionScreen
-
-src/OpticsLabConstants.ts / OpticsLabColors.ts / OpticsLabIdentifiers.ts
-src/preferences/ OpticsLabPreferencesModel, opticsLabQueryParameters
+  RayTracingCommonView.ts      MVT, carousel, edit panel, tools, preference sync, per-frame simulate
+  ElementRegistry.ts           the only model-type → view / edit-controls dispatch
+  RayPropagationView.ts        CanvasNode that strokes TracedSegment[]
+  BaseOpticalElementView.ts    drag, handles, rebuild
+  edit-controls/, glass/, mirrors/, light-sources/, …   one view per element family
+src/presets/model/PresetScenes.ts   the eleven preset scene builders
+src/preferences/                    opticsLabQueryParameters, OpticsLabPreferencesModel
 ```
 
-Data flows Model → View through AXON `Property` objects and `OpticsScene` invalidation; the view
-calls `scene.simulate()` when dirty. Model classes must not import from view.
+The view calls `scene.simulate()` each frame. `OpticsScene` re-traces only when it is dirty (an
+element or setting changed) or a detector is acquiring; otherwise it returns the cached result.
+The only per-frame model work in `step(dt)` is `DetectorElement.stepAcquisition(dt)`. Model y is up;
+`RayTracingCommonView` flips it with an inverted `ModelViewTransform2`.
 
 ## Key design decisions
 
-- **Single registry.** `ElementRegistry.ts` is the only place mapping model types to view nodes and
-  edit controls; **subclass order matters** (specific prisms before generic `Glass`).
-- **Cached trace.** `OpticsScene.invalidate()` marks stale; `simulate()` runs `RayTracer` and caches
-  `TraceResult`. Detectors clear on each full trace.
-- **OpticalElement contract.** `emitRays`, `checkRayIntersection`, `onRayIncident`, `serialize`,
-  `dispose` — new elements must add a `deserializeElement` branch in `elementSerialization.ts` or
-  JSON load fails. Serialization decodes typed scene elements and `CommandHistory` preserves typed
-  edit commands.
-- **Preferences initialized from query parameters.** `OpticsLabPreferencesModel` initializes every
-  preference Property (`snapToGrid`, `gridSpacing`, `signConvention`, `partialReflectionEnabled`,
-  `useCurvatureDisplay`, `lensRimBlocking`, `maxRayDepth`) from `src/preferences/opticsLabQueryParameters.ts`.
-- **Polarization channels.** Rays carry separate s and p brightness; Fresnel and beam splitters preserve
-  the bookkeeping convention documented in `BaseGlass.refractRay()`.
-- **Coordinates.** Model y-up; view y-down via inverted `ModelViewTransform2` in `RayTracingCommonView`.
+- **One registry.** `ElementRegistry.ts` maps every model type to its view and edit controls;
+  `OpticalElementViewFactory.ts` and `EditControlFactory.ts` are thin wrappers. Subclass order
+  matters: specific prisms are tested before the generic `Glass`.
+- **OpticalElement contract.** Elements implement `emitRays`, `checkRayIntersection`,
+  `onRayIncident`, `serialize` and `dispose`. A new element also needs a `deserializeElement`
+  branch in `elementSerialization.ts`: scene JSON load, element duplication
+  (`OpticsScene` clones through it) and PhET-iO state all go through that function.
+- **Two max-depth defaults.** `DEFAULT_MAX_RAY_DEPTH` (200) is the tracer/scene fallback;
+  `QUERY_DEFAULT_MAX_RAY_DEPTH` (50) is what the sim actually starts with, because
+  `RayTracingCommonModel` passes `maximumLightRayDepth` into the scene. Keep both in range
+  1 – 500.
+- **Preferences mirror scene Properties.** `OpticsLabPreferencesModel` initializes every
+  preference from `opticsLabQueryParameters.ts`; `RayTracingCommonView` syncs `snapToGrid`,
+  `gridSpacing` and `maxRayDepth` bidirectionally with the scene and pushes
+  `partialReflectionEnabled` and `lensRimBlocking` one way. The scene's own
+  `partialReflectionEnabledProperty` defaults to true, but the preference (default false) wins at
+  startup.
+- **Segment cap.** `MAX_TOTAL_SEGMENTS` (50 000) stops a resonant cavity (two mirrors plus a
+  splitter at high density) from flooding the BFS queue. The queue uses an index pointer, not
+  `shift()`, to keep the loop linear.
+- **Grating truncation is not renormalized.** Faint grating orders add to `truncation` instead of
+  boosting the traced orders (`tests/physics-invariants.test.ts`).
+- **Tracks are guides, not optics.** `TrackElement` never interacts with rays; elements snap to it
+  within 0.15 m and break free beyond 0.3 m.
 
-## Model / view design
+## Rendering and view details
 
-- **Pointer vs keyboard drag reparenting.** `RayTracingCommonView` reparents nodes onto the carousel
-  overlay drag layer only on pointer `isPressed` (dropped tools return to the carousel); keyboard
-  drags do not reparent elements, avoiding PDOM focus blur and hotkey reentry during keyboard
-  movement (`tests/browser/keyboard-drag.spec.ts`).
-- **Single-Path background grid.** `RayTracingCommonView` maintains the background grid as a single
-  `Path` whose `Shape` is rebuilt on spacing or bounds changes, rather than replacing `GridNode`
-  instances whose transform-Property listeners never unlink.
-- `RayPropagationView` batches canvas strokes; wavelength → RGB is a documented carve-out (physical
-  tinting, not UI theme tokens).
-- **Undo history and teardown.** `CommandHistory` / `BatchPropertyCommand` support undoable
-  property edits on elements. Drag/edit history holds `WeakRef` callbacks instead of strongly
-  retaining `view.rebuild()`, and dynamic view rebuilds call `disposeSubtree` (`ViewHelpers.ts`),
-  so disposed element views stay garbage-collectible.
-- `OpticsLabNamespace.register()` exposes classes to the browser console for debugging.
+- `RayPropagationView` batches strokes into 20 alpha buckets and skips segments below alpha
+  0.005. Wavelength → RGB is a physical tint, not a theme colour.
+- **Pointer vs keyboard drag.** `RayTracingCommonView` reparents an element onto the carousel's
+  drag layer only while the pointer `isPressedProperty` is true (so a drop on the carousel deletes
+  it). Keyboard drags never reparent, which would blur PDOM focus and re-enter hotkeys
+  (`tests/browser/keyboard-drag.spec.ts`).
+- **Grid as one `Path`.** The background grid is a single `Path` whose shape is rebuilt on spacing
+  or bounds changes. scenery-phet's `GridNode` links to its transform Property and never unlinks,
+  so replacing `GridNode`s leaked every old grid.
+- **Undo without leaks.** `CommandHistory` keeps up to 100 typed commands. Drag and edit history
+  hold `WeakRef`s to views (`ViewHelpers.ts`) instead of strong `view.rebuild()` callbacks, and
+  view rebuilds call `disposeSubtree`, so a deleted element's view can be collected.
+- `SceneSVGExporter.ts` backs the view's "download SVG" button. The app icon is generated
+  separately by `scripts/opticsToSVG.ts` (the `preicons` hook of `npm run icons`).
+- `OpticsLabNamespace.register()` exposes model and view classes on the console for debugging.
 
 ## Accessibility
 
-All four screens share `RayTracingCommonView`, which registers `OpticsLabScreenSummaryContent` with
-live `currentDetailsContent` over the scene element count and the selected element's localized
-component name (`tests/screen-summary.test.ts`). `OpticsLabKeyboardHelpContent` documents only keys
-bound by the view's listeners. Draggable element bodies (`ViewHelpers.ts`) and chrome controls
-(`ComponentCarousel`, `EditContainerNode`, `InfoDialogNode`, `ToolsPanel`) carry localized
-`accessibleName`s.
-
-## Disposal conventions
-
-`OpticalElement.dispose()` clears element-owned listeners. Scene rebuilds and carousel drops
-dispose removed elements; `RayTracingCommonView` coordinates teardown when elements leave the scene
-(and is a sim-lifetime `ScreenView` base, carved out from per-instance disposal). Dynamic element
-views, `DetectorChartPanel`, `RayPropagationView`, and undo-history callbacks are covered by
-`tests/memory-leak.test.ts`.
+All four screens share `RayTracingCommonView`, which registers `OpticsLabScreenSummaryContent`;
+its current-details text follows the scene element count and the selected element's localized
+name. A11y strings live under `a11y.<screen>` and `a11y.common` in each locale JSON;
+`RayTracingCommonView` picks the screen group via its `screenKey` option. Global shortcuts are
+declared in `OpticsLabHotkeys.ts`, and `OpticsLabKeyboardHelpContent` documents only keys the view
+actually binds. Element bodies (`ViewHelpers.ts`) and chrome (`ComponentCarousel`,
+`EditContainerNode`, `InfoDialogNode`, `ToolsPanel`) carry localized `accessibleName`s; the preset
+combo box announces the loaded preset.
 
 ## Testing
 
-Requires **Node ≥ 26**.
+`npm test` (Vitest) runs about 430 tests and takes around a minute because of ray-tracing
+coverage:
 
-`npm test` (Vitest, `--expose-gc`):
+- `tests/physics-invariants.test.ts` — exit refraction, grating truncation, fibre bend loss.
+- `tests/review-regressions.test.ts` — ideal-lens sign, typed deserialization, arc bounds, source
+  ids.
+- `tests/common/model/optics/curved-geometry.test.ts` — curved-element intersections.
+- `tests/duplicate-element.test.ts`, `tests/drag-interactions.test.ts` — scene/serialization
+  invariants, drag constraints and undo.
+- `tests/detector-acquisition.test.ts` — acquisition cancels when the scene changes.
+- `tests/screen-summary.test.ts`, `tests/common/view/glass-edit-controls.test.ts` — screen summary
+  and glass edit controls.
+- `tests/memory-leak.test.ts` — factory-built element views, `DetectorView` /
+  `DetectorChartPanel`, `RayPropagationView`, and undo history after view disposal.
 
-- `tests/detector-acquisition.test.ts` — detector acquisition cancellation on scene changes
-- `tests/drag-interactions.test.ts` — element drag constraints and undo history
-- `tests/duplicate-element.test.ts` — scene and serialization invariants
-- `tests/physics-invariants.test.ts` — exit refraction, grating truncation, fiber bend loss
-- `tests/review-regressions.test.ts` — ideal-lens sign, typed deserialization, arc bounds, source ids
-- `tests/screen-summary.test.ts` — live optics bench screen summary
-- `tests/common/model/optics/curved-geometry.test.ts`, `tests/common/view/glass-edit-controls.test.ts` — curved-element geometry and glass edit controls
-- `tests/memory-leak.test.ts` — WeakRef/GC regression covering factory-built elements/views, `DetectorView`/`DetectorChartPanel`, `RayPropagationView`, and undo history after view disposal
+Outside `npm test`: `npm run test:browser` (Playwright, `tests/browser/keyboard-drag.spec.ts` and
+`tests/browser/keyboard-shortcuts.spec.ts`), `npm run test:soak` (`tests/soak/headless.soak.ts`,
+`tests/soak/browser.spec.ts`) and the fuzz smoke `tests/fuzz/fuzz.spec.ts`.
 
-Additional checks and suites:
+## Known gaps
 
-- `npm run test:browser` — Playwright browser specs (`tests/browser/keyboard-drag.spec.ts`)
-- `npm run test:soak` — headless (`tests/soak/headless.soak.ts`) and browser (`tests/soak/browser.spec.ts`) memory soak suites
-- `npm run test:fuzz` / `npm run test:fuzz:quick` — Playwright fuzz smoke (`tests/fuzz/fuzz.spec.ts`)
-- `npm run lint && npm run check && npm run check:architecture && npm run check:unused && npm run test:architecture && npm run build` — Biome lint, TypeScript checks, dependency-cruiser, Knip, architecture/plugin tests (`tests/architecture.node-test.ts`, `tests/biome-plugins.node-test.ts`), and production build.
-
-## Multi-screen simulations
-
-Four screens share `RayTracingCommonModel` / `RayTracingCommonView` with different carousels and
-backgrounds (`main.ts`: `standardComponents` vs `diffractionComponents`). See
-[SceneryStackTemplate `doc/multi-screen.md`](https://github.com/OpenLyceum/SceneryStackTemplate/blob/main/doc/multi-screen.md)
-for StringManager screen names and per-screen folders.
+- Intro and Lab receive the same `standardComponents` list, so the Intro screen is not yet a
+  reduced, guided toolbox.
