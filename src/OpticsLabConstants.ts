@@ -21,6 +21,7 @@
  * 11+. Grid, gratings, detectors, fiber, carousel, fonts, …
  */
 
+import { PhetFont } from "scenerystack/scenery-phet";
 import { GREEN_WAVELENGTH } from "./common/model/light-sources/LightSourceConstants.js";
 import OpticsLabNamespace from "./OpticsLabNamespace.js";
 
@@ -714,18 +715,18 @@ export const FIBER_OPTIC_DEFAULT_BEND_LOSS_COEFF = 2.0;
  */
 export const FIBER_OPTIC_CRITICAL_BEND_RADIUS = 0.5;
 
-// ── 24. Font strings ──────────────────────────────────────────────────────────
+// ── 24. Fonts ─────────────────────────────────────────────────────────────────
 //
-// All UI text in the simulation uses "sans-serif" at one of these sizes.
-// Centralise here so that a global font change only requires one edit.
+// Shared PhetFont instances for UI text (Font objects are immutable, so one instance can be
+// shared by many Text nodes). Centralise here so that a global font change only requires one edit.
 
-export const FONT_9PX = "9px sans-serif";
-export const FONT_BOLD_9PX = "bold 9px sans-serif";
-export const FONT_11PX = "11px sans-serif";
-export const FONT_12PX = "12px sans-serif";
-export const FONT_BOLD_12PX = "bold 12px sans-serif";
-export const FONT_13PX = "13px sans-serif";
-export const FONT_BOLD_13PX = "bold 13px sans-serif";
+export const FONT_9PX = new PhetFont(9);
+export const FONT_BOLD_9PX = new PhetFont({ size: 9, weight: "bold" });
+export const FONT_11PX = new PhetFont(11);
+export const FONT_12PX = new PhetFont(12);
+export const FONT_BOLD_12PX = new PhetFont({ size: 12, weight: "bold" });
+export const FONT_13PX = new PhetFont(13);
+export const FONT_BOLD_13PX = new PhetFont({ size: 13, weight: "bold" });
 
 // ─────────────────────────────────────────────────────────────────────────────
 

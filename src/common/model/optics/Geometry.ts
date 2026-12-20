@@ -360,7 +360,7 @@ export function sampleParabolaPoints(p1: Point, p2: Point, p3: Point, n: number)
 }
 
 /** Tests whether a circle point lies on the arc from p1 to p2 through p3. */
-export function isPointOnArc(p: Point, p1: Point, p2: Point, p3: Point, center: Point): boolean {
+function isPointOnArc(p: Point, p1: Point, p2: Point, p3: Point, center: Point): boolean {
   const a1 = Math.atan2(p1.y - center.y, p1.x - center.x);
   const a2 = Math.atan2(p2.y - center.y, p2.x - center.x);
   const a3 = Math.atan2(p3.y - center.y, p3.x - center.x);
@@ -368,6 +368,89 @@ export function isPointOnArc(p: Point, p1: Point, p2: Point, p3: Point, center: 
   const ccw = (a2 < a3 && a3 < a1) || (a1 < a2 && a2 < a3) || (a3 < a1 && a1 < a2);
   const onArc = (a2 < ap && ap < a1) || (a1 < a2 && a2 < ap) || (ap < a1 && a1 < a2);
   return ccw === onArc;
+}
+
+/** Returns the unit normal flipped, if needed, so that it faces against the ray direction. */
+export function normalFacingRay(normal: Point, rayDir: Point): Point {
+  return dot(normal, rayDir) < 0 ? normal : point(-normal.x, -normal.y);
+}
+
+/** A ray–surface hit with the surface normal oriented to face the incoming ray. */
+export interface SurfaceHit {
+  point: Point;
+  t: number;
+  normal: Point;
+}
+
+/**
+ * Nearest intersection of a ray with an open polyline (consecutive points joined by segments).
+ * Hits closer than `minLengthSq` (squared distance from the origin) are ignored to avoid
+ * self-intersection at the originating surface. `accept` can reject further hits, e.g. ones
+ * that fall inside a mirror's central aperture.
+ */
+export function rayPolylineIntersection(
+  rayOrigin: Point,
+  rayDir: Point,
+  points: readonly Point[],
+  minLengthSq: number,
+  accept?: (hitPoint: Point) => boolean,
+): SurfaceHit | null {
+  let best: { t: number; point: Point; seg: Segment } | null = null;
+  for (let i = 0; i < points.length - 1; i++) {
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    if (!(p1 && p2)) {
+      continue;
+    }
+    const seg = segment(p1, p2);
+    const hit = raySegmentIntersection(rayOrigin, rayDir, seg);
+    if (!hit || (best && hit.t >= best.t)) {
+      continue;
+    }
+    if (distanceSquared(hit.point, rayOrigin) <= minLengthSq) {
+      continue;
+    }
+    if (accept && !accept(hit.point)) {
+      continue;
+    }
+    best = { t: hit.t, point: hit.point, seg };
+  }
+  if (!best) {
+    return null;
+  }
+  return { point: best.point, t: best.t, normal: normalFacingRay(segmentNormal(best.seg), rayDir) };
+}
+
+/**
+ * Nearest intersection of a ray with the circular arc from p1 to p2 through p3, given the
+ * arc's circumscribed circle. Hits closer than `minLengthSq` are ignored (see above).
+ */
+export function rayArcIntersection(
+  rayOrigin: Point,
+  rayDir: Point,
+  p1: Point,
+  p2: Point,
+  p3: Point,
+  arcCircle: Circle,
+  minLengthSq: number,
+): SurfaceHit | null {
+  let best: { t: number; point: Point } | null = null;
+  for (const hit of rayCircleIntersections(rayOrigin, rayDir, arcCircle)) {
+    if (distanceSquared(hit.point, rayOrigin) < minLengthSq) {
+      continue;
+    }
+    if (!isPointOnArc(hit.point, p1, p2, p3, arcCircle.center)) {
+      continue;
+    }
+    if (!best || hit.t < best.t) {
+      best = hit;
+    }
+  }
+  if (!best) {
+    return null;
+  }
+  const normal = normalize(subtract(best.point, arcCircle.center));
+  return { point: best.point, t: best.t, normal: normalFacingRay(normal, rayDir) };
 }
 
 /**

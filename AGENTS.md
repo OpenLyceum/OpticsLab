@@ -71,6 +71,7 @@ Actual specs:
 - `tests/detector-acquisition.test.ts` — acquisition cancels when the scene changes
 - `tests/drag-interactions.test.ts` — element drag constraints
 - `tests/duplicate-element.test.ts` — scene and serialization invariants
+- `tests/image-detection.test.ts` — image markers by optical path, partial reflection, no source marker
 - `tests/memory-leak.test.ts` — WeakRef / GC dispose regression
 - `tests/physics-invariants.test.ts` — exit refraction, grating truncation, fiber bend loss
 - `tests/review-regressions.test.ts` — ideal-lens sign, deserialization, arc bounds, source ids
@@ -86,4 +87,4 @@ Run `npm test`. CI runs the suite when a `test` script is present.
 
 - Model classes must not import from view. Boolean properties use verb prefixes (`is`, `has`, `show`).
 
-`npm test` runs about 430 tests and takes around a minute. That duration is the ray-tracing coverage, not a hang.
+`npm test` runs about 500 tests in around 10 seconds.

@@ -846,7 +846,7 @@ export class RayTracingCommonView extends ScreenView {
     // rebuildEmitter (drag) or its Multilink (property changes). Removing the
     // forced invalidation allows the cached TraceResult to be reused for static
     // scenes, eliminating per-frame allocation of TracedSegment arrays and the
-    // deduplication Sets in findImagesInSequence.
+    // image-detection grouping in RayTracer.
     const result = this.model.scene.simulate();
     const currentMode = this.model.scene.modeProperty.value;
     this.rayPropagationView.setSegments(result.segments, currentMode);

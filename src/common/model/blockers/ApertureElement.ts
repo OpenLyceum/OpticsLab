@@ -11,9 +11,8 @@ import { ELEMENT_CATEGORY_BLOCKER, ELEMENT_TYPE_APERTURE } from "../../../Optics
 import { BaseElement } from "../optics/BaseElement.js";
 import {
   type Bounds,
-  dot,
+  normalFacingRay,
   type Point,
-  point,
   pointsBounds,
   projectPointOntoLine,
   raySegmentIntersection,
@@ -105,7 +104,7 @@ export class ApertureElement extends BaseElement {
     }
 
     const normal = segmentNormal(segment(best.seg.p1, best.seg.p2));
-    const facingRay = dot(normal, ray.direction) < 0 ? normal : point(-normal.x, -normal.y);
+    const facingRay = normalFacingRay(normal, ray.direction);
     return { point: best.point, t: best.t, element: this, normal: facingRay };
   }
 

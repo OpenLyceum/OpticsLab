@@ -9,9 +9,8 @@
 import { BaseElement } from "./BaseElement.js";
 import {
   type Bounds,
-  dot,
+  normalFacingRay,
   type Point,
-  point,
   pointsBounds,
   raySegmentIntersection,
   segment,
@@ -39,7 +38,7 @@ export abstract class BaseSegmentElement extends BaseElement {
       return null;
     }
     const normal = segmentNormal(segment(this.p1, this.p2));
-    const facingRay = dot(normal, ray.direction) < 0 ? normal : point(-normal.x, -normal.y);
+    const facingRay = normalFacingRay(normal, ray.direction);
     return { point: hit.point, t: hit.t, element: this, normal: facingRay };
   }
 }

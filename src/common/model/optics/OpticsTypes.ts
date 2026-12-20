@@ -29,6 +29,12 @@ export interface SimulationRay {
   /** Index of this ray within its source's emission fan (used for continuous-ray rendering). */
   rayIndex?: number | undefined;
   /**
+   * Hash of the optical path this ray has taken (which elements it hit and which branch it took at
+   * each split). Set by RayTracer; adjacent rays share it only when they followed the same path,
+   * which is what image detection needs to compare like with like.
+   */
+  pathKey?: number | undefined;
+  /**
    * When true, traced segments use additive canvas blending so overlapping
    * wavelengths read as white (continuous-spectrum source).
    */

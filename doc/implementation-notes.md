@@ -59,6 +59,14 @@ The only per-frame model work in `step(dt)` is `DetectorElement.stepAcquisition(
 - **Segment cap.** `MAX_TOTAL_SEGMENTS` (50 000) stops a resonant cavity (two mirrors plus a
   splitter at high density) from flooding the BFS queue. The queue uses an index pointer, not
   `shift()`, to keep the loop linear.
+- **Image detection follows optical paths.** In images and observer modes, `RayTracer` compares
+  adjacent rays (by `rayIndex`) only within one source and one optical path. `pathKey` is a hash
+  of the elements each ray hit and the branch it took at every split, so a Fresnel reflection or a
+  grating order never sits between two transmitted neighbours. Three consecutive rays meeting near
+  one point make an image, classified as in ray-optics: virtual image, real image or virtual
+  object. Rays that leave a source untouched are skipped, so the object is not marked as an image.
+  Only terminal segments are used in images mode, so an intermediate image between two lenses is
+  not marked (upstream marks it).
 - **Grating truncation is not renormalized.** Faint grating orders add to `truncation` instead of
   boosting the traced orders (`tests/physics-invariants.test.ts`).
 - **Tracks are guides, not optics.** `TrackElement` never interacts with rays; elements snap to it
@@ -95,12 +103,13 @@ combo box announces the loaded preset.
 
 ## Testing
 
-`npm test` (Vitest) runs about 430 tests and takes around a minute because of ray-tracing
-coverage:
+`npm test` (Vitest) runs about 500 tests in around 10 seconds:
 
 - `tests/physics-invariants.test.ts` — exit refraction, grating truncation, fibre bend loss.
 - `tests/review-regressions.test.ts` — ideal-lens sign, typed deserialization, arc bounds, source
   ids.
+- `tests/image-detection.test.ts` — image markers with partial reflection, no marker on the source,
+  plane-mirror and ideal-lens image positions.
 - `tests/common/model/optics/curved-geometry.test.ts` — curved-element intersections.
 - `tests/duplicate-element.test.ts`, `tests/drag-interactions.test.ts` — scene/serialization
   invariants, drag constraints and undo.

@@ -19,13 +19,8 @@ import {
   type Bounds,
   circle,
   circumcenter,
-  distanceSquared,
-  dot,
-  isPointOnArc,
-  normalize,
   type Point,
-  point,
-  rayCircleIntersections,
+  rayArcIntersection,
   subtract,
 } from "../optics/Geometry.js";
 import { MIN_RAY_LENGTH_SQ } from "../optics/OpticsConstants.js";
@@ -123,30 +118,16 @@ export class DetectorElement extends BaseSegmentElement implements IAcquirable {
       return super.checkRayIntersection(ray);
     }
 
-    const hits = rayCircleIntersections(ray.origin, ray.direction, circle(arcGeometry.center, arcGeometry.radius));
-    let best: { t: number; point: Point } | null = null;
-    for (const hit of hits) {
-      if (distanceSquared(hit.point, ray.origin) < MIN_RAY_LENGTH_SQ) {
-        continue;
-      }
-      if (!this.isOnArc(hit.point, arcGeometry.center)) {
-        continue;
-      }
-      if (!best || hit.t < best.t) {
-        best = hit;
-      }
-    }
-    if (!best) {
-      return null;
-    }
-    const normal = normalize(subtract(best.point, arcGeometry.center));
-    const facingRay = dot(normal, ray.direction) < 0 ? normal : point(-normal.x, -normal.y);
-    return { point: best.point, t: best.t, element: this, normal: facingRay };
-  }
-
-  /** Returns true when a circle point lies within the arc span from p1 to p2 through p3. */
-  private isOnArc(p: Point, center: Point): boolean {
-    return isPointOnArc(p, this.p1, this.p2, this.p3, center);
+    const hit = rayArcIntersection(
+      ray.origin,
+      ray.direction,
+      this.p1,
+      this.p2,
+      this.p3,
+      circle(arcGeometry.center, arcGeometry.radius),
+      MIN_RAY_LENGTH_SQ,
+    );
+    return hit ? { ...hit, element: this } : null;
   }
 
   public override onRayIncident(

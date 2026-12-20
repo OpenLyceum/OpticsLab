@@ -12,15 +12,10 @@ import { ELEMENT_CATEGORY_MIRROR, ELEMENT_TYPE_PARABOLIC_MIRROR } from "../../..
 import { BaseElement } from "../optics/BaseElement.js";
 import {
   type Bounds,
-  dot,
-  normalize,
   type Point,
-  point,
   pointsBounds,
-  raySegmentIntersection,
+  rayPolylineIntersection,
   sampleParabolaPoints,
-  segment,
-  segmentNormal,
 } from "../optics/Geometry.js";
 import { MIN_RAY_LENGTH_SQ } from "../optics/OpticsConstants.js";
 import type {
@@ -29,6 +24,7 @@ import type {
   RayInteractionResult,
   SimulationRay,
 } from "../optics/OpticsTypes.js";
+import { specularReflection } from "./specularReflection.js";
 
 export class ParabolicMirror extends BaseElement {
   public readonly type = ELEMENT_TYPE_PARABOLIC_MIRROR;
@@ -61,39 +57,8 @@ export class ParabolicMirror extends BaseElement {
   }
 
   public override checkRayIntersection(ray: SimulationRay): IntersectionResult | null {
-    const parabolaPoints = this.computePoints();
-    let bestT = Infinity;
-    let bestHit: { point: Point; segIndex: number } | null = null;
-
-    for (let i = 0; i < parabolaPoints.length - 1; i++) {
-      const p1 = parabolaPoints[i];
-      const p2 = parabolaPoints[i + 1];
-      if (!(p1 && p2)) {
-        continue;
-      }
-      const hit = raySegmentIntersection(ray.origin, ray.direction, segment(p1, p2));
-      if (hit && hit.t < bestT) {
-        const dSq = (hit.point.x - ray.origin.x) ** 2 + (hit.point.y - ray.origin.y) ** 2;
-        if (dSq > MIN_RAY_LENGTH_SQ) {
-          bestT = hit.t;
-          bestHit = { point: hit.point, segIndex: i };
-        }
-      }
-    }
-
-    if (!bestHit) {
-      return null;
-    }
-
-    const segP1 = parabolaPoints[bestHit.segIndex];
-    const segP2 = parabolaPoints[bestHit.segIndex + 1];
-    if (!(segP1 && segP2)) {
-      return null;
-    }
-    const seg = segment(segP1, segP2);
-    const normal = segmentNormal(seg);
-    const facingRay = dot(normal, ray.direction) < 0 ? normal : point(-normal.x, -normal.y);
-    return { point: bestHit.point, t: bestT, element: this, normal: facingRay };
+    const hit = rayPolylineIntersection(ray.origin, ray.direction, this.computePoints(), MIN_RAY_LENGTH_SQ);
+    return hit ? { ...hit, element: this } : null;
   }
 
   public override onRayIncident(
@@ -101,22 +66,7 @@ export class ParabolicMirror extends BaseElement {
     intersection: IntersectionResult,
     _config?: unknown,
   ): RayInteractionResult {
-    const n = intersection.normal;
-    const d = ray.direction;
-    const dn = dot(d, n);
-    const reflectedDir = point(d.x - 2 * dn * n.x, d.y - 2 * dn * n.y);
-    return {
-      isAbsorbed: false,
-      outgoingRay: {
-        origin: intersection.point,
-        direction: normalize(reflectedDir),
-        brightnessS: ray.brightnessS,
-        brightnessP: ray.brightnessP,
-        gap: false,
-        isNew: false,
-        wavelength: ray.wavelength,
-      },
-    };
+    return specularReflection(ray, intersection);
   }
 
   public serialize(): Record<string, unknown> {
