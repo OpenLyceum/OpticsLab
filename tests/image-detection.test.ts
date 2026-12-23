@@ -16,9 +16,12 @@
 import { describe, expect, it } from "vitest";
 import { BiconvexLens } from "../src/common/model/glass/BiconvexLens.js";
 import { IdealLens } from "../src/common/model/glass/IdealLens.js";
+import { BeamSource } from "../src/common/model/light-sources/BeamSource.js";
 import { PointSourceElement } from "../src/common/model/light-sources/PointSourceElement.js";
+import { AperturedParabolicMirror } from "../src/common/model/mirrors/AperturedParabolicMirror.js";
+import { ParabolicMirror } from "../src/common/model/mirrors/ParabolicMirror.js";
 import { SegmentMirror } from "../src/common/model/mirrors/SegmentMirror.js";
-import { type Point, point } from "../src/common/model/optics/Geometry.js";
+import { type Point, parabolaFocalPoint, point } from "../src/common/model/optics/Geometry.js";
 import type { DetectedImage, OpticalElement } from "../src/common/model/optics/OpticsTypes.js";
 import { RayTracer } from "../src/common/model/optics/RayTracer.js";
 
@@ -36,6 +39,27 @@ function traceImages(elements: OpticalElement[], partialReflectionEnabled: boole
 function near(image: DetectedImage, target: Point, tolerance: number): boolean {
   return Math.hypot(image.position.x - target.x, image.position.y - target.y) < tolerance;
 }
+
+describe("parabolic mirrors", () => {
+  const p1 = point(0, -0.85);
+  const p2 = point(0, 0.85);
+  const vertex = point(0.55, 0);
+  const focus = parabolaFocalPoint(p1, p2, vertex) as Point;
+
+  it.each([0.2, 0.5, 1, 2, 3, 5])("mark one image, at the focus, at ray density %s", (rayDensity) => {
+    // The apertured mirror lets the middle of the beam through, so light it on one side of the hole.
+    for (const [mirror, bottom] of [
+      [new ParabolicMirror(p1, p2, vertex), -0.45],
+      [new AperturedParabolicMirror(p1, p2, vertex, 0.1), 0.15],
+    ] as const) {
+      const beam = new BeamSource(point(-2, bottom), point(-2, 0.45), 1);
+      const { images } = new RayTracer([beam, mirror], { mode: "images", rayDensity }).trace();
+      expect(images).toHaveLength(1);
+      expect(images[0]?.imageType).toBe("real");
+      expect(images[0] && near(images[0], focus, 1e-6)).toBe(true);
+    }
+  });
+});
 
 describe("image detection", () => {
   // Thin biconvex lens, f = R / (2(n − 1)) = 2 m; object at 2f images at 2f on the far side.

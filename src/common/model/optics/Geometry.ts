@@ -133,6 +133,9 @@ export function segmentNormal(seg: Segment): Point {
 
 // ── Intersections ────────────────────────────────────────────────────────────
 
+/** Smallest ray parameter accepted by default, so a ray does not hit the surface it starts on. */
+const MIN_RAY_PARAMETER = 1e-6;
+
 /** Intersect two infinite lines. Returns null if parallel. */
 export function linesIntersection(l1: Line, l2: Line): Point | null {
   const a1 = l1.p2.x - l1.p1.x;
@@ -164,17 +167,21 @@ export function rayLineIntersection(rayOrigin: Point, rayDir: Point, seg: Segmen
   const ox = seg.p1.x - rayOrigin.x;
   const oy = seg.p1.y - rayOrigin.y;
   const t = (ox * dy - oy * dx) / denom;
-  if (t > 1e-6) {
+  if (t > MIN_RAY_PARAMETER) {
     return { t, point: point(rayOrigin.x + rayDir.x * t, rayOrigin.y + rayDir.y * t) };
   }
   return null;
 }
 
-/** Returns t parameter of the intersection along the ray direction. null if no valid intersection. */
+/**
+ * Returns t parameter of the intersection along the ray direction. null if no valid intersection.
+ * `minT` is the smallest accepted t; pass a smaller value when the origin is known to be off every surface.
+ */
 export function raySegmentIntersection(
   rayOrigin: Point,
   rayDir: Point,
   seg: Segment,
+  minT = MIN_RAY_PARAMETER,
 ): { t: number; point: Point } | null {
   const dx = seg.p2.x - seg.p1.x;
   const dy = seg.p2.y - seg.p1.y;
@@ -186,14 +193,19 @@ export function raySegmentIntersection(
   const oy = seg.p1.y - rayOrigin.y;
   const t = (ox * dy - oy * dx) / denom;
   const u = (ox * rayDir.y - oy * rayDir.x) / denom;
-  if (t > 1e-6 && u >= 0 && u <= 1) {
+  if (t > minT && u >= 0 && u <= 1) {
     return { t, point: point(rayOrigin.x + rayDir.x * t, rayOrigin.y + rayDir.y * t) };
   }
   return null;
 }
 
-/** Intersection of ray with circle. Returns up to 2 intersection t-values sorted ascending. */
-export function rayCircleIntersections(rayOrigin: Point, rayDir: Point, c: Circle): Array<{ t: number; point: Point }> {
+/** Intersection of ray with circle. Returns up to 2 intersection t-values above `minT`, sorted ascending. */
+export function rayCircleIntersections(
+  rayOrigin: Point,
+  rayDir: Point,
+  c: Circle,
+  minT = MIN_RAY_PARAMETER,
+): Array<{ t: number; point: Point }> {
   const ox = rayOrigin.x - c.center.x;
   const oy = rayOrigin.y - c.center.y;
   const a = rayDir.x * rayDir.x + rayDir.y * rayDir.y;
@@ -211,7 +223,7 @@ export function rayCircleIntersections(rayOrigin: Point, rayDir: Point, c: Circl
   const results: Array<{ t: number; point: Point }> = [];
   for (const sign of [-1, 1]) {
     const t = (-b + sign * sqrtDisc) / (2 * a);
-    if (t > 1e-6) {
+    if (t > minT) {
       results.push({ t, point: point(rayOrigin.x + rayDir.x * t, rayOrigin.y + rayDir.y * t) });
     }
   }
@@ -383,42 +395,87 @@ export interface SurfaceHit {
 }
 
 /**
- * Nearest intersection of a ray with an open polyline (consecutive points joined by segments).
- * Hits closer than `minLengthSq` (squared distance from the origin) are ignored to avoid
- * self-intersection at the originating surface. `accept` can reject further hits, e.g. ones
- * that fall inside a mirror's central aperture.
+ * The parabola with chord p1–p2 and vertex p3, in a frame centred on the chord: u runs along the
+ * chord and v = sagitta − a·u² along the normal. Returns null for a collapsed chord.
  */
-export function rayPolylineIntersection(
+function parabolaFrame(p1: Point, p2: Point, p3: Point) {
+  const chordLen = distance(p1, p2);
+  if (chordLen < LENGTH_DEGENERATE_M) {
+    return null;
+  }
+  const mid = midpoint(p1, p2);
+  const tangent = point((p2.x - p1.x) / chordLen, (p2.y - p1.y) / chordLen);
+  const normal = point(-tangent.y, tangent.x);
+  const halfAperture = chordLen / 2;
+  const sagitta = dot(subtract(p3, mid), normal);
+  return { mid, tangent, normal, halfAperture, sagitta, a: sagitta / (halfAperture * halfAperture) };
+}
+
+/**
+ * Nearest exact intersection of a ray with the parabolic arc of chord p1–p2 and vertex p3.
+ * Hits closer than `minLengthSq` (squared distance from the origin) are ignored to avoid
+ * self-intersection, as are hits within `apertureHalfWidth` of the axis (a central hole).
+ */
+export function rayParabolaIntersection(
   rayOrigin: Point,
   rayDir: Point,
-  points: readonly Point[],
+  p1: Point,
+  p2: Point,
+  p3: Point,
   minLengthSq: number,
-  accept?: (hitPoint: Point) => boolean,
+  apertureHalfWidth = 0,
 ): SurfaceHit | null {
-  let best: { t: number; point: Point; seg: Segment } | null = null;
-  for (let i = 0; i < points.length - 1; i++) {
-    const p1 = points[i];
-    const p2 = points[i + 1];
-    if (!(p1 && p2)) {
+  const frame = parabolaFrame(p1, p2, p3);
+  if (!frame) {
+    return null;
+  }
+  const { mid, tangent, normal, halfAperture, sagitta, a } = frame;
+  const offset = subtract(rayOrigin, mid);
+  const ou = dot(offset, tangent);
+  const ov = dot(offset, normal);
+  const du = dot(rayDir, tangent);
+  const dv = dot(rayDir, normal);
+
+  // Substituting the ray into v + a·u² − sagitta = 0 gives qa·t² + qb·t + qc = 0.
+  const qa = a * du * du;
+  const qb = 2 * a * ou * du + dv;
+  const qc = a * ou * ou + ov - sagitta;
+  const discriminant = qb * qb - 4 * qa * qc;
+  if (discriminant < 0) {
+    return null;
+  }
+  // This form of the roots keeps its precision as qa → 0 (a ray along the axis, or a flat mirror).
+  const q = -0.5 * (qb + (qb < 0 ? -1 : 1) * Math.sqrt(discriminant));
+
+  let best: { t: number; u: number } | null = null;
+  for (const t of [q / qa, qc / q]) {
+    if (!Number.isFinite(t) || t <= 0 || t * t * dot(rayDir, rayDir) < minLengthSq || (best && t >= best.t)) {
       continue;
     }
-    const seg = segment(p1, p2);
-    const hit = raySegmentIntersection(rayOrigin, rayDir, seg);
-    if (!hit || (best && hit.t >= best.t)) {
-      continue;
+    const u = ou + du * t;
+    if (Math.abs(u) <= halfAperture && Math.abs(u) >= apertureHalfWidth) {
+      best = { t, u };
     }
-    if (distanceSquared(hit.point, rayOrigin) <= minLengthSq) {
-      continue;
-    }
-    if (accept && !accept(hit.point)) {
-      continue;
-    }
-    best = { t: hit.t, point: hit.point, seg };
   }
   if (!best) {
     return null;
   }
-  return { point: best.point, t: best.t, normal: normalFacingRay(segmentNormal(best.seg), rayDir) };
+  // The gradient of v + a·u² − sagitta is (2au, 1) in the (tangent, normal) frame.
+  const surfaceNormal = normalize(add(scale(tangent, 2 * a * best.u), normal));
+  return {
+    point: add(rayOrigin, scale(rayDir, best.t)),
+    t: best.t,
+    normal: normalFacingRay(surfaceNormal, rayDir),
+  };
+}
+
+/**
+ * AABB of the parabolic arc with chord p1–p2 and vertex p3. The arc is a quadratic Bézier curve whose
+ * middle control point lies at twice the sagitta, so the box of the control points always contains it.
+ */
+export function parabolaBounds(p1: Point, p2: Point, p3: Point): Bounds {
+  const frame = parabolaFrame(p1, p2, p3);
+  return pointsBounds(frame ? [p1, p2, add(frame.mid, scale(frame.normal, 2 * frame.sagitta))] : [p1, p2]);
 }
 
 /**

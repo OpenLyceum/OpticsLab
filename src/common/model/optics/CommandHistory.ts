@@ -1,3 +1,4 @@
+import { Emitter } from "scenerystack/axon";
 import { MAX_HISTORY_SIZE } from "../../../OpticsLabConstants.js";
 
 /**
@@ -104,6 +105,13 @@ export class CommandHistory {
   private readonly redoStack: SceneCommand[] = [];
 
   /**
+   * Fires after a command has been undone or redone. Commands change only the model, because the view
+   * that existed when a command was recorded may since have been deleted and replaced; the scene and
+   * its views refresh themselves from this emitter.
+   */
+  public readonly historyAppliedEmitter = new Emitter();
+
+  /**
    * Execute a command and push it onto the undo stack. Clears redo history.
    *
    * Redo is cleared *before* command.execute() so that a failed execute()
@@ -149,6 +157,7 @@ export class CommandHistory {
     command.undo(); // throws? command stays on undoStack — caller handles error
     this.undoStack.pop();
     this.redoStack.push(command);
+    this.historyAppliedEmitter.emit();
   }
 
   /**
@@ -166,6 +175,7 @@ export class CommandHistory {
     command.execute(); // throws? command stays on redoStack — caller handles error
     this.redoStack.pop();
     this.undoStack.push(command);
+    this.historyAppliedEmitter.emit();
   }
 
   public get canUndo(): boolean {

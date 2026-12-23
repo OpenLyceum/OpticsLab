@@ -57,6 +57,11 @@ export interface IntersectionResult {
   normal: Point;
   /** True when the hit was on a flat aperture-rim edge of a lens (set by Glass). */
   hitOnApertureEdge?: boolean;
+  /**
+   * Other glass surfaces at the same point (touching or cemented pieces, nested fibre faces). Set by
+   * RayTracer; the glass interaction refracts once across all of them.
+   */
+  coincidentGlassHits?: IntersectionResult[];
 }
 
 // ── Ray Interaction Result ───────────────────────────────────────────────────

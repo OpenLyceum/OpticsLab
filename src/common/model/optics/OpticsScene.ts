@@ -214,6 +214,11 @@ export class OpticsScene extends PhetioObject {
       },
     );
 
+    this.history.historyAppliedEmitter.addListener(() => {
+      this.invalidate();
+      this.sceneChangedEmitter.emit();
+    });
+
     this.opticalElementsGroup.elementCreatedEmitter.addListener((wrapper) => {
       this._elementById.set(wrapper.opticalElement.id, wrapper.opticalElement);
       wrapper.opticalElementReplacedEmitter.addListener((previousElement, replacementElement) => {
@@ -398,16 +403,17 @@ export class OpticsScene extends PhetioObject {
     }
   }
 
-  /** Clear elements, reset all instrumented scene settings to construction defaults, and clear undo history. */
+  /**
+   * Clear elements and undo history, and reset the scene's own settings to construction defaults. Grid
+   * spacing and maximum ray depth mirror user preferences shared by every screen, so they are left alone.
+   */
   public resetAll(): void {
     this.clearElements();
     this.history.clear();
     this.modeProperty.reset();
     this.rayDensityProperty.reset();
-    this.maxRayDepthProperty.reset();
     this.showGridProperty.reset();
     this.snapToGridProperty.reset();
-    this.gridSizeProperty.reset();
     this.observerProperty.reset();
   }
 

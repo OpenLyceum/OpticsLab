@@ -11,10 +11,19 @@ import { BRIGHTNESS_MAX, DEFAULT_RAY_DENSITY, PIXELS_PER_METER } from "../../../
 // ── Intersection tolerance ────────────────────────────────────────────────────
 
 /**
- * Minimum squared ray length to accept an intersection.
- * Prevents self-intersection artifacts at the originating surface.
+ * Shortest ray segment (metres) accepted between two surfaces. A hit closer than this is the
+ * surface the ray just left. It is far below any gap a user can make, so narrow air gaps are traced.
  */
-export const MIN_RAY_LENGTH_SQ = 1e-6;
+const MIN_RAY_LENGTH_M = 1e-6;
+
+/** Squared form of the minimum ray length, for squared-distance comparisons. */
+export const MIN_RAY_LENGTH_SQ = MIN_RAY_LENGTH_M ** 2;
+
+/**
+ * Surfaces hit within this distance (metres) of the nearest one are treated as touching. It equals the
+ * minimum ray length because the next segment cannot see anything closer than that.
+ */
+export const COINCIDENT_SURFACE_TOLERANCE_M = MIN_RAY_LENGTH_M;
 
 // ── Fresnel / reflection ──────────────────────────────────────────────────────
 

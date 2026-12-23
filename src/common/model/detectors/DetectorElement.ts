@@ -95,6 +95,14 @@ export class DetectorElement extends BaseSegmentElement implements IAcquirable {
     this.acquisition = new DetectorAcquisition(DETECTOR_NUM_BINS);
   }
 
+  protected override get editableAccessors(): readonly string[] {
+    return ["numBins"];
+  }
+
+  protected override get measurementFields(): readonly string[] {
+    return ["totalHitCount", "totalPower"];
+  }
+
   public startAcquisition(): void {
     this.acquisition.start();
   }

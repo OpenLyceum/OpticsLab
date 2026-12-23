@@ -77,6 +77,8 @@ export const DEFAULT_REFRACTIVE_INDEX = 1.5;
 export const DEFAULT_CAUCHY_B = 0.004;
 /** Converts nm² → µm² in the Cauchy dispersion equation. */
 export const CAUCHY_WAVELENGTH_FACTOR = 1e-6;
+/** Wavelength (nm) at which an element's refractive index is specified: the yellow sodium line. */
+export const REFRACTIVE_INDEX_REFERENCE_WAVELENGTH_NM = 589;
 /** Default focal length for ideal optics (metres). */
 export const DEFAULT_FOCAL_LENGTH = 1.0;
 
@@ -225,6 +227,8 @@ export const SPHERICAL_CURVATURE_MAX = 10; // m⁻¹
 /** Focal-length slider bounds in metres (displayed; stored as ×100 in model). */
 export const FOCAL_LENGTH_MIN_M = -3;
 export const FOCAL_LENGTH_MAX_M = 3;
+/** Focal-length step, and the smallest magnitude offered: zero is not a focal length. */
+export const FOCAL_LENGTH_STEP_M = 0.1;
 
 /** Length slider bounds for line-segment elements (blocker, flat mirror, ideal lens/mirror). */
 export const SEGMENT_LENGTH_MIN = 0.1;

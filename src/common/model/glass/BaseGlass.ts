@@ -7,12 +7,39 @@
  * architecture of ../Baseline/OpticsLab/ray-optics/src/core/sceneObjs/BaseGlass.js.
  */
 
-import { CAUCHY_WAVELENGTH_FACTOR, DEFAULT_CAUCHY_B, DEFAULT_REFRACTIVE_INDEX } from "../../../OpticsLabConstants.js";
+import {
+  CAUCHY_WAVELENGTH_FACTOR,
+  DEFAULT_CAUCHY_B,
+  DEFAULT_REFRACTIVE_INDEX,
+  REFRACTIVE_INDEX_REFERENCE_WAVELENGTH_NM,
+} from "../../../OpticsLabConstants.js";
 import { ELEMENT_CATEGORY_GLASS } from "../../../OpticsLabIdentifiers.js";
 import { BaseElement } from "../optics/BaseElement.js";
-import { incidentMediumPoint, type Point, point } from "../optics/Geometry.js";
+import { incidentMediumPoint, normalFacingRay, type Point, point } from "../optics/Geometry.js";
 import { FRESNEL_REFLECTION_THRESHOLD } from "../optics/OpticsConstants.js";
-import type { ElementCategory, RayInteractionResult, SimulationRay } from "../optics/OpticsTypes.js";
+import type {
+  ElementCategory,
+  IntersectionResult,
+  RayCallConfig,
+  RayInteractionResult,
+  SimulationRay,
+} from "../optics/OpticsTypes.js";
+
+/**
+ * Index at a wavelength (nm) for glass whose nominal index applies at the reference wavelength.
+ * The Cauchy term scales with n − 1, i.e. every glass has the same Abbe number, so an element with
+ * n = 1 behaves exactly like air. Without a wavelength the nominal index is returned.
+ */
+export function dispersedIndex(nominalIndex: number, cauchyB: number, wavelengthNm: number | undefined): number {
+  if (wavelengthNm === undefined) {
+    return nominalIndex;
+  }
+  const strength = (cauchyB * Math.max(0, nominalIndex - 1)) / (DEFAULT_REFRACTIVE_INDEX - 1);
+  const inverseSquare = (nm: number): number => 1 / (nm * nm * CAUCHY_WAVELENGTH_FACTOR);
+  return (
+    nominalIndex + strength * (inverseSquare(wavelengthNm) - inverseSquare(REFRACTIVE_INDEX_REFERENCE_WAVELENGTH_NM))
+  );
+}
 
 export abstract class BaseGlass extends BaseElement {
   public readonly category: ElementCategory = ELEMENT_CATEGORY_GLASS;
@@ -41,13 +68,43 @@ export abstract class BaseGlass extends BaseElement {
 
   /**
    * Effective refractive index at a surface point, accounting for Cauchy
-   * dispersion when wavelength simulation is active.
+   * dispersion when the ray has a wavelength.
    */
   public getRefIndexAt(_point: Point | null, ray: SimulationRay): number {
-    if (ray.wavelength !== undefined) {
-      return this.refIndex + this.cauchyB / (ray.wavelength * ray.wavelength * CAUCHY_WAVELENGTH_FACTOR);
+    return dispersedIndex(this.refIndex, this.cauchyB, ray.wavelength);
+  }
+
+  /** Index of the medium just outside this element's surface. Air unless a subclass is embedded in glass. */
+  protected getSurroundingIndex(_ray: SimulationRay): number {
+    return 1;
+  }
+
+  /** The ratio n_incident / n_transmitted contributed by crossing this element's surface at `hit`. */
+  private getIndexRatio(ray: SimulationRay, hit: IntersectionResult): number {
+    const ratio = this.getRefIndexAt(hit.point, ray) / this.getSurroundingIndex(ray);
+    return this.getIncidentType(ray, hit.point) === 1 ? ratio : 1 / ratio;
+  }
+
+  /**
+   * Refract at the hit surface together with every glass surface touching it there. Leaving one piece
+   * (ratio n₁/1) and entering the next (1/n₂) multiply to n₁/n₂, the ratio of a cemented interface.
+   */
+  public override onRayIncident(
+    ray: SimulationRay,
+    intersection: IntersectionResult,
+    config?: RayCallConfig,
+  ): RayInteractionResult {
+    let indexRatio = 1;
+    for (const hit of [intersection, ...(intersection.coincidentGlassHits ?? [])]) {
+      if ((config?.lensRimBlockingEnabled ?? false) && hit.hitOnApertureEdge) {
+        return { isAbsorbed: true };
+      }
+      if (hit.element instanceof BaseGlass) {
+        indexRatio *= hit.element.getIndexRatio(ray, hit);
+      }
     }
-    return this.refIndex;
+    const normal = normalFacingRay(intersection.normal, ray.direction);
+    return this.refractRay(ray, intersection.point, normal, indexRatio, config?.partialReflectionEnabled ?? true);
   }
 
   /**
@@ -217,7 +274,7 @@ export abstract class BaseGlass extends BaseElement {
   /**
    * Whether the ray arrives at `surfacePoint` from inside the glass.
    * Implementations must classify {@link incidentSample}, not `ray.origin`.
-   * @returns 1 (inside→outside), -1 (outside→inside), 0 (overlap), NaN (edge/ambiguous)
+   * @returns 1 (inside→outside) or -1 (outside→inside)
    */
   public abstract getIncidentType(ray: SimulationRay, surfacePoint: Point): number;
 }

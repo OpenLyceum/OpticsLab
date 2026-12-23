@@ -14,13 +14,12 @@ import {
   distance,
   normalize,
   type Point,
-  point,
   pointInCircle,
   rayCircleIntersections,
   subtract,
 } from "../optics/Geometry.js";
 import { MIN_RAY_LENGTH_SQ } from "../optics/OpticsConstants.js";
-import type { IntersectionResult, RayCallConfig, RayInteractionResult, SimulationRay } from "../optics/OpticsTypes.js";
+import type { IntersectionResult, SimulationRay } from "../optics/OpticsTypes.js";
 import { BaseGlass } from "./BaseGlass.js";
 
 export class CircleGlass extends BaseGlass {
@@ -32,8 +31,7 @@ export class CircleGlass extends BaseGlass {
   public p2: Point;
 
   public constructor(p1: Point, p2: Point, refIndex = DEFAULT_REFRACTIVE_INDEX) {
-    // cauchyB=0 preserves current behaviour (no dispersion); partialReflect=true
-    super(refIndex, 0, true);
+    super(refIndex);
     this.p1 = p1;
     this.p2 = p2;
   }
@@ -69,26 +67,6 @@ export class CircleGlass extends BaseGlass {
    */
   public getIncidentType(ray: SimulationRay, surfacePoint: Point): number {
     return pointInCircle(this.incidentSample(ray, surfacePoint), circle(this.p1, this.radius)) ? 1 : -1;
-  }
-
-  public override onRayIncident(
-    ray: SimulationRay,
-    intersection: IntersectionResult,
-    config?: RayCallConfig,
-  ): RayInteractionResult {
-    const incidentType = this.getIncidentType(ray, intersection.point);
-    const n1 =
-      incidentType === 1
-        ? this.getRefIndexAt(intersection.point, ray)
-        : 1 / this.getRefIndexAt(intersection.point, ray);
-
-    let normal = intersection.normal;
-    const cosI = -(normal.x * ray.direction.x + normal.y * ray.direction.y);
-    if (cosI < 0) {
-      normal = point(-normal.x, -normal.y);
-    }
-
-    return this.refractRay(ray, intersection.point, normal, n1, config?.partialReflectionEnabled ?? true);
   }
 
   public serialize(): Record<string, unknown> {

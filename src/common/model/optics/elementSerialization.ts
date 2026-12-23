@@ -151,6 +151,18 @@ const REF_INDEX_MIN = 1e-9;
 
 type ElementDecoder = (raw: Record<string, unknown>) => OpticalElement;
 
+/** Apply the optional serialized rotation (radians) to a prism in its default orientation. */
+function withRotation<T extends OpticalElement & { setRotation(angle: number): void }>(
+  element: T,
+  raw: Record<string, unknown>,
+): T {
+  const rotation = raw["rotation"] === undefined ? 0 : asNumber(raw["rotation"], "rotation");
+  if (rotation !== 0) {
+    element.setRotation(rotation);
+  }
+  return element;
+}
+
 const decodeContinuousSpectrum: ElementDecoder = (raw) => {
   const p1 = asPoint(raw["p1"], "p1");
   const p2 = asPoint(raw["p2"], "p2");
@@ -284,7 +296,7 @@ const elementDecoders = new Map<string, ElementDecoder>([
       const cy = asNumber(raw["cy"], "cy");
       const size = asNumber(raw["size"], "size", 0);
       const refIndex = asNumber(raw["refIndex"], "refIndex", REF_INDEX_MIN);
-      return new EquilateralPrism(point(cx, cy), size, refIndex);
+      return withRotation(new EquilateralPrism(point(cx, cy), size, refIndex), raw);
     },
   ],
   [
@@ -294,7 +306,7 @@ const elementDecoders = new Map<string, ElementDecoder>([
       const cy = asNumber(raw["cy"], "cy");
       const legLength = asNumber(raw["legLength"], "legLength", 0);
       const refIndex = asNumber(raw["refIndex"], "refIndex", REF_INDEX_MIN);
-      return new RightAnglePrism(point(cx, cy), legLength, refIndex);
+      return withRotation(new RightAnglePrism(point(cx, cy), legLength, refIndex), raw);
     },
   ],
   [
@@ -304,7 +316,7 @@ const elementDecoders = new Map<string, ElementDecoder>([
       const cy = asNumber(raw["cy"], "cy");
       const legLength = asNumber(raw["legLength"], "legLength", 0);
       const refIndex = asNumber(raw["refIndex"], "refIndex", REF_INDEX_MIN);
-      return new PorroPrism(point(cx, cy), legLength, refIndex);
+      return withRotation(new PorroPrism(point(cx, cy), legLength, refIndex), raw);
     },
   ],
   [
@@ -315,12 +327,7 @@ const elementDecoders = new Map<string, ElementDecoder>([
       const width = asNumber(raw["width"], "width", 0);
       const height = asNumber(raw["height"], "height", 0);
       const refIndex = asNumber(raw["refIndex"], "refIndex", REF_INDEX_MIN);
-      const rotation = raw["rotation"] === undefined ? undefined : asNumber(raw["rotation"], "rotation");
-      const element = new SlabGlass(point(cx, cy), width, height, refIndex);
-      if (rotation !== undefined && rotation !== 0) {
-        element.setRotation(rotation);
-      }
-      return element;
+      return withRotation(new SlabGlass(point(cx, cy), width, height, refIndex), raw);
     },
   ],
   [
@@ -331,12 +338,7 @@ const elementDecoders = new Map<string, ElementDecoder>([
       const width = asNumber(raw["width"], "width", 0);
       const height = asNumber(raw["height"], "height", 0);
       const refIndex = asNumber(raw["refIndex"], "refIndex", REF_INDEX_MIN);
-      const rotation = raw["rotation"] === undefined ? undefined : asNumber(raw["rotation"], "rotation");
-      const element = new ParallelogramPrism(point(cx, cy), width, height, refIndex);
-      if (rotation !== undefined && rotation !== 0) {
-        element.setRotation(rotation);
-      }
-      return element;
+      return withRotation(new ParallelogramPrism(point(cx, cy), width, height, refIndex), raw);
     },
   ],
   [
@@ -347,12 +349,7 @@ const elementDecoders = new Map<string, ElementDecoder>([
       const width = asNumber(raw["width"], "width", 0);
       const height = asNumber(raw["height"], "height", 0);
       const refIndex = asNumber(raw["refIndex"], "refIndex", REF_INDEX_MIN);
-      const rotation = raw["rotation"] === undefined ? undefined : asNumber(raw["rotation"], "rotation");
-      const element = new DovePrism(point(cx, cy), width, height, refIndex);
-      if (rotation !== undefined && rotation !== 0) {
-        element.setRotation(rotation);
-      }
-      return element;
+      return withRotation(new DovePrism(point(cx, cy), width, height, refIndex), raw);
     },
   ],
   [
@@ -540,6 +537,10 @@ export function deserializeElement(obj: Record<string, unknown>): OpticalElement
           ? asNumber(obj["coreRadiusFraction"], "coreRadiusFraction", 0, 1)
           : undefined,
         coreRefIndex,
+        obj["bendLossCoeff"] !== undefined ? asNumber(obj["bendLossCoeff"], "bendLossCoeff", 0) : undefined,
+        obj["criticalBendRadius"] !== undefined
+          ? asNumber(obj["criticalBendRadius"], "criticalBendRadius", 0)
+          : undefined,
       );
       assignElementId(el, obj["id"]);
       return el;

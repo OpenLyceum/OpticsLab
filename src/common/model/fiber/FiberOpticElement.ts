@@ -34,6 +34,7 @@ import {
   FIBER_SPLINE_TENSION,
 } from "../../../OpticsLabConstants.js";
 import { ELEMENT_TYPE_FIBER_CORE_GLASS, ELEMENT_TYPE_FIBER_OPTIC } from "../../../OpticsLabIdentifiers.js";
+import { dispersedIndex } from "../glass/BaseGlass.js";
 import { Glass, type GlassPathPoint } from "../glass/Glass.js";
 import type { Point } from "../optics/Geometry.js";
 import type {
@@ -55,8 +56,10 @@ const DEFAULT_CLADDING_REFRACTIVE_INDEX = DEFAULT_REFRACTIVE_INDEX;
 /**
  * Inner-core ribbon Glass whose outside medium is the cladding (not air).
  *
- * Overrides onRayIncident to use outerRefIndex (= cladding n) instead of 1
- * when computing the Snell's-law ratio at the core–cladding interface.
+ * Overrides getSurroundingIndex to use the cladding index instead of 1 when
+ * computing the Snell's-law ratio at the core–cladding interface. At the end
+ * faces the core and cladding surfaces coincide, and the two ratios combine to
+ * a direct air–core interface.
  */
 export class FiberCoreGlass extends Glass {
   public override readonly type = ELEMENT_TYPE_FIBER_CORE_GLASS;
@@ -123,35 +126,17 @@ export class FiberCoreGlass extends Glass {
     return Math.exp((-this.bendLossCoeff * (curvature - kCritical)) / kCritical);
   }
 
+  /** The core is embedded in the cladding glass, which has the same dispersion law. */
+  protected override getSurroundingIndex(ray: SimulationRay): number {
+    return dispersedIndex(this.outerRefIndex, this.cauchyB, ray.wavelength);
+  }
+
   public override onRayIncident(
     ray: SimulationRay,
     intersection: IntersectionResult,
     config?: RayCallConfig,
   ): RayInteractionResult {
-    const incidentType = this.getIncidentType(ray, intersection.point);
-
-    if (incidentType === 0) {
-      return { isAbsorbed: false, outgoingRay: { ...ray, origin: intersection.point } };
-    }
-    if (Number.isNaN(incidentType)) {
-      return { isAbsorbed: true };
-    }
-
-    // n1 = n_incident / n_transmitted
-    const nCore = this.getRefIndexAt(intersection.point, ray);
-    const nCladding = this.outerRefIndex;
-    const n1 =
-      incidentType === 1
-        ? nCore / nCladding // core → cladding
-        : nCladding / nCore; // cladding → core
-
-    let normal = intersection.normal;
-    const cosI = -(normal.x * ray.direction.x + normal.y * ray.direction.y);
-    if (cosI < 0) {
-      normal = { x: -normal.x, y: -normal.y };
-    }
-
-    const result = this.refractRay(ray, intersection.point, normal, n1, config?.partialReflectionEnabled ?? true);
+    const result = super.onRayIncident(ray, intersection, config);
 
     // Apply bend loss attenuation to outgoing rays at tight bends, and record
     // the removed power so the tracer's truncation budget still balances.
@@ -379,6 +364,10 @@ export class FiberOpticElement extends Glass implements ICompound {
       }
     }
     return result;
+  }
+
+  protected override get editableAccessors(): readonly string[] {
+    return ["coreRefIndex"];
   }
 
   /**

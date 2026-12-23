@@ -67,29 +67,23 @@ export class ArcLightSource extends BaseLightSource {
     const angularStep = beta / numRays;
     const b = this.normalizeBrightness(rayDensity);
 
-    const halfAngle = beta / 2;
-    const startAngle = this.direction - halfAngle;
-    const endAngle = this.direction + halfAngle;
+    const startAngle = this.direction - beta / 2;
 
     const rays: SimulationRay[] = [];
-    let first = true;
-    let idx = 0;
-
-    for (let angle = startAngle; angle < endAngle - 1e-9; angle += angularStep) {
-      const jitterOffset = jitter ? (dotRandom.nextDouble() - 0.5) * angularStep : 0;
-      const jitteredAngle = angle + jitterOffset;
+    // One ray at the middle of each angular step, so the fan is symmetric about the direction.
+    for (let i = 0; i < numRays; i++) {
+      const jitterOffset = jitter ? dotRandom.nextDouble() - 0.5 : 0;
+      const angle = startAngle + (i + 0.5 + jitterOffset) * angularStep;
       rays.push(
         this.makeRay(
           point(this.position.x, this.position.y),
-          normalize(point(Math.cos(jitteredAngle), Math.sin(jitteredAngle))),
+          normalize(point(Math.cos(angle), Math.sin(angle))),
           b,
-          first,
+          i === 0,
           this.id,
-          idx,
+          i,
         ),
       );
-      first = false;
-      idx++;
     }
 
     return rays;

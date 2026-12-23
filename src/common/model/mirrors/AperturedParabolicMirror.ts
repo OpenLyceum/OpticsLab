@@ -17,8 +17,8 @@ import {
   type Bounds,
   distance,
   type Point,
-  pointsBounds,
-  rayPolylineIntersection,
+  parabolaBounds,
+  rayParabolaIntersection,
   sampleParabolaPoints,
 } from "../optics/Geometry.js";
 import { MIN_RAY_LENGTH_SQ } from "../optics/OpticsConstants.js";
@@ -50,31 +50,14 @@ export class AperturedParabolicMirror extends BaseElement {
   }
 
   /**
-   * Compute the polyline approximation of the parabola in scene coordinates.
-   * Uses the same geometry sampler as ParabolicMirror.
+   * Sample the parabola in scene coordinates for drawing. Ray tracing uses the exact curve.
    */
   public computePoints(): Point[] {
     return sampleParabolaPoints(this.p1, this.p2, this.p3, PARABOLIC_MIRROR_SEGMENT_COUNT);
   }
 
   public getBounds(): Bounds {
-    return pointsBounds(this.computePoints());
-  }
-
-  /**
-   * Returns the signed chord-axis coordinate of a hit point (positive toward p2).
-   * Used to determine whether the hit falls within the aperture.
-   */
-  private chordCoord(p: Point): number {
-    const chordMidX = (this.p1.x + this.p2.x) / 2;
-    const chordMidY = (this.p1.y + this.p2.y) / 2;
-    const chordLen = distance(this.p1, this.p2);
-    if (chordLen < 1e-10) {
-      return 0;
-    }
-    const tangentX = (this.p2.x - this.p1.x) / chordLen;
-    const tangentY = (this.p2.y - this.p1.y) / chordLen;
-    return (p.x - chordMidX) * tangentX + (p.y - chordMidY) * tangentY;
+    return parabolaBounds(this.p1, this.p2, this.p3);
   }
 
   public override checkRayIntersection(ray: SimulationRay): IntersectionResult | null {
@@ -82,12 +65,14 @@ export class AperturedParabolicMirror extends BaseElement {
     // Clamp aperture to half the mirror width so it never fully blocks reflection
     const effectiveHalfWidth = Math.min(this.apertureHalfWidth, halfAperture * APERTURED_MIRROR_MAX_APERTURE_FRACTION);
     // Hits within the central aperture pass straight through.
-    const hit = rayPolylineIntersection(
+    const hit = rayParabolaIntersection(
       ray.origin,
       ray.direction,
-      this.computePoints(),
+      this.p1,
+      this.p2,
+      this.p3,
       MIN_RAY_LENGTH_SQ,
-      (hitPoint) => Math.abs(this.chordCoord(hitPoint)) >= effectiveHalfWidth,
+      effectiveHalfWidth,
     );
     return hit ? { ...hit, element: this } : null;
   }

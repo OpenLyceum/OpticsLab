@@ -2,21 +2,13 @@
  * ParabolicMirror.ts
  *
  * A parabolic mirror defined by two endpoints (p1, p2) and the vertex (p3).
- * The parabola is approximated by a series of line segments, and ray
- * intersection is tested against each segment. The local surface normal
- * is interpolated from the neighboring segment normals.
+ * Rays are intersected with the exact curve and reflected about its true
+ * normal, so rays parallel to the axis all meet at the focus.
  */
 
-import { PARABOLIC_MIRROR_SEGMENT_COUNT } from "../../../OpticsLabConstants.js";
 import { ELEMENT_CATEGORY_MIRROR, ELEMENT_TYPE_PARABOLIC_MIRROR } from "../../../OpticsLabIdentifiers.js";
 import { BaseElement } from "../optics/BaseElement.js";
-import {
-  type Bounds,
-  type Point,
-  pointsBounds,
-  rayPolylineIntersection,
-  sampleParabolaPoints,
-} from "../optics/Geometry.js";
+import { type Bounds, type Point, parabolaBounds, rayParabolaIntersection } from "../optics/Geometry.js";
 import { MIN_RAY_LENGTH_SQ } from "../optics/OpticsConstants.js";
 import type {
   ElementCategory,
@@ -42,22 +34,12 @@ export class ParabolicMirror extends BaseElement {
     this.p3 = p3;
   }
 
-  /**
-   * Compute the polyline approximation of the parabola in scene coordinates.
-   * The parabola is defined so that its vertex is at p3, its axis is
-   * perpendicular to the chord p1–p2 passing through p3, and it passes
-   * through p1 and p2.
-   */
-  private computePoints(): Point[] {
-    return sampleParabolaPoints(this.p1, this.p2, this.p3, PARABOLIC_MIRROR_SEGMENT_COUNT);
-  }
-
   public getBounds(): Bounds {
-    return pointsBounds(this.computePoints());
+    return parabolaBounds(this.p1, this.p2, this.p3);
   }
 
   public override checkRayIntersection(ray: SimulationRay): IntersectionResult | null {
-    const hit = rayPolylineIntersection(ray.origin, ray.direction, this.computePoints(), MIN_RAY_LENGTH_SQ);
+    const hit = rayParabolaIntersection(ray.origin, ray.direction, this.p1, this.p2, this.p3, MIN_RAY_LENGTH_SQ);
     return hit ? { ...hit, element: this } : null;
   }
 

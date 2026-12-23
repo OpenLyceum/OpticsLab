@@ -24,7 +24,9 @@ import {
   RAY_CONVERGENCE_THRESHOLD,
 } from "../../../OpticsLabConstants.js";
 import { ELEMENT_CATEGORY_LIGHT_SOURCE, VIEW_MODE_RAYS } from "../../../OpticsLabIdentifiers.js";
+import { BaseGlass } from "../glass/BaseGlass.js";
 import { add, distanceSquared, linesIntersection, type Point, rayCircleIntersections, scale } from "./Geometry.js";
+import { COINCIDENT_SURFACE_TOLERANCE_M } from "./OpticsConstants.js";
 import type {
   DetectedImage,
   IntersectionResult,
@@ -248,16 +250,18 @@ export class RayTracer {
     }
 
     const result = intersection.element.onRayIncident(ray, intersection, this.callConfig);
-    const elementIndex = this.elementIndices.get(intersection.element) ?? -1;
+    const elementIndices = [intersection, ...(intersection.coincidentGlassHits ?? [])].map((hit) =>
+      this.indexOf(hit.element),
+    );
 
     if (!result.isAbsorbed && result.outgoingRay) {
-      this.inheritRayIdentity(result.outgoingRay, ray, elementIndex, 0);
+      this.inheritRayIdentity(result.outgoingRay, ray, elementIndices, 0);
       queue.push({ ray: result.outgoingRay, depth: depth + 1 });
     }
 
     if (result.newRays) {
       result.newRays.forEach((newRay, i) => {
-        this.inheritRayIdentity(newRay, ray, elementIndex, i + 1);
+        this.inheritRayIdentity(newRay, ray, elementIndices, i + 1);
         queue.push({ ray: newRay, depth: depth + 1 });
       });
     }
@@ -267,17 +271,24 @@ export class RayTracer {
 
   /**
    * Copy the parent's source identity onto a child ray and extend its optical-path key with the
-   * element just hit and the branch taken there (0 = primary outgoing ray, i + 1 = newRays[i]).
+   * elements just hit and the branch taken there (0 = primary outgoing ray, i + 1 = newRays[i]).
    * Without the branch, a Fresnel-reflected child would share its parent's group and land between
    * adjacent transmitted rays, breaking image detection.
    */
-  private inheritRayIdentity(child: SimulationRay, parent: SimulationRay, elementIndex: number, branch: number): void {
+  private inheritRayIdentity(
+    child: SimulationRay,
+    parent: SimulationRay,
+    elementIndices: readonly number[],
+    branch: number,
+  ): void {
     child.sourceId = parent.sourceId;
     child.rayIndex = parent.rayIndex;
     child.spectrumAdditiveBlend = parent.spectrumAdditiveBlend;
     // 32-bit FNV-1a style mixing; a collision would only merge two image-detection groups.
     let key = parent.pathKey ?? PATH_KEY_SEED;
-    key = Math.imul(key ^ (elementIndex + 1), PATH_KEY_PRIME);
+    for (const elementIndex of elementIndices) {
+      key = Math.imul(key ^ (elementIndex + 1), PATH_KEY_PRIME);
+    }
     key = Math.imul(key ^ branch, PATH_KEY_PRIME);
     child.pathKey = key >>> 0;
   }
@@ -324,7 +335,8 @@ export class RayTracer {
   }
 
   private findNearestIntersection(ray: SimulationRay): IntersectionResult | null {
-    let nearest: IntersectionResult | null = null;
+    const hits: IntersectionResult[] = [];
+    let nearestT = Infinity;
 
     const candidates = this.spatialIndex.query(ray.origin, ray.direction);
     for (const element of candidates) {
@@ -332,12 +344,33 @@ export class RayTracer {
         continue; // light sources don't interact with rays
       }
       const hit = element.checkRayIntersection(ray);
-      if (hit && (!nearest || hit.t < nearest.t)) {
-        nearest = hit;
+      if (hit) {
+        hits.push(hit);
+        nearestT = Math.min(nearestT, hit.t);
       }
     }
 
-    return nearest;
+    // Rounding decides which of several touching surfaces is nearest, and it differs from ray to ray.
+    // Ordering them by scene index keeps neighbouring rays on the same optical path.
+    const touching = hits
+      .filter((hit) => hit.t <= nearestT + COINCIDENT_SURFACE_TOLERANCE_M)
+      .sort((a, b) => this.indexOf(a.element) - this.indexOf(b.element));
+
+    // A mirror, blocker, detector, ideal lens or grating lying on a glass face acts on the ray before the
+    // ray can leave the glass, so it takes precedence over the face.
+    const surface = touching.find((hit) => !(hit.element instanceof BaseGlass));
+    if (surface) {
+      return surface;
+    }
+    const [first, ...rest] = touching;
+    if (!first) {
+      return null;
+    }
+    return rest.length > 0 ? { ...first, coincidentGlassHits: rest } : first;
+  }
+
+  private indexOf(element: OpticalElement): number {
+    return this.elementIndices.get(element) ?? -1;
   }
 
   /**

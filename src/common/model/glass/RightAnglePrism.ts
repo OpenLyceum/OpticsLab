@@ -4,8 +4,9 @@ import {
   RIGHT_ANGLE_PRISM_DEFAULT_LEG_LENGTH_M,
 } from "../../../OpticsLabConstants.js";
 import { ELEMENT_TYPE_RIGHT_ANGLE_PRISM } from "../../../OpticsLabIdentifiers.js";
-import { type Point, polygonCentroid } from "../optics/Geometry.js";
-import { Glass, type GlassPathPoint } from "./Glass.js";
+import type { Point } from "../optics/Geometry.js";
+import { FixedShapePrism } from "./FixedShapePrism.js";
+import type { GlassPathPoint } from "./Glass.js";
 
 function makeVertices(cx: number, cy: number, legLength: number): GlassPathPoint[] {
   const L = legLength;
@@ -16,9 +17,12 @@ function makeVertices(cx: number, cy: number, legLength: number): GlassPathPoint
   ];
 }
 
-export class RightAnglePrism extends Glass {
+export class RightAnglePrism extends FixedShapePrism {
   public override readonly type: string = ELEMENT_TYPE_RIGHT_ANGLE_PRISM;
-  public legLength: number;
+
+  public get legLength(): number {
+    return this.getSize();
+  }
 
   public constructor(
     center: Point,
@@ -27,26 +31,15 @@ export class RightAnglePrism extends Glass {
     cauchyB = DEFAULT_CAUCHY_B,
     partialReflect = true,
   ) {
-    super(makeVertices(center.x, center.y, legLength), refIndex, cauchyB, partialReflect);
-    this.legLength = legLength;
+    super(makeVertices, center, legLength, refIndex, cauchyB, partialReflect);
   }
 
-  public setLegLength(newLength: number): void {
-    const c = polygonCentroid(this.path);
-    this.legLength = newLength;
-    const verts = makeVertices(c.x, c.y, newLength);
-    for (let i = 0; i < 3; i++) {
-      const p = this.path[i];
-      const v = verts[i];
-      if (p !== undefined && v !== undefined) {
-        p.x = v.x;
-        p.y = v.y;
-      }
-    }
+  /** Resize the prism about its centroid, keeping its orientation. */
+  public setLegLength(legLength: number): void {
+    this.resize(legLength);
   }
 
   public override serialize(): Record<string, unknown> {
-    const c = polygonCentroid(this.path);
-    return { type: this.type, cx: c.x, cy: c.y, legLength: this.legLength, refIndex: this.refIndex };
+    return { ...super.serialize(), legLength: this.legLength };
   }
 }

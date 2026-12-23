@@ -34,11 +34,17 @@ import {
   subtract,
 } from "../optics/Geometry.js";
 import { MIN_RAY_LENGTH_SQ } from "../optics/OpticsConstants.js";
-import type { IntersectionResult, RayCallConfig, RayInteractionResult, SimulationRay } from "../optics/OpticsTypes.js";
+import type { IntersectionResult, SimulationRay } from "../optics/OpticsTypes.js";
 import { BaseGlass } from "./BaseGlass.js";
 
 /** Ignore only a parity-probe hit that is numerically the sample point itself. */
-const PARITY_MIN_DISTANCE_SQ = 1e-16;
+const PARITY_MIN_DISTANCE_M = 1e-12;
+
+/**
+ * Arcs with a larger radius (metres) are treated as straight. Their sagitta is under a micrometre, and
+ * the rounding error of a circle intersection would grow to the size of the minimum ray length.
+ */
+const FLAT_ARC_RADIUS_M = 1e6;
 
 export interface GlassPathPoint {
   x: number;
@@ -46,6 +52,12 @@ export interface GlassPathPoint {
   arc?: boolean;
   /** When true, the edge from this vertex to the next non-arc vertex is a flat aperture-rim edge. */
   isApertureEdge?: boolean;
+}
+
+/** Centre of the arc p1→p3→p2, or null when it is flat enough to treat as a line. */
+function arcCenter(p1: Point, p2: Point, p3: Point): Point | null {
+  const center = linesIntersection(perpendicularBisector(segment(p1, p3)), perpendicularBisector(segment(p2, p3)));
+  return center && distance(center, p3) <= FLAT_ARC_RADIUS_M ? center : null;
 }
 
 /**
@@ -161,9 +173,9 @@ export class Glass extends BaseGlass {
     const p3 = point(arcControlPoint.x, arcControlPoint.y);
     const p2 = point(after.x, after.y);
 
-    const center = linesIntersection(perpendicularBisector(segment(p1, p3)), perpendicularBisector(segment(p2, p3)));
+    const center = arcCenter(p1, p2, p3);
 
-    if (!(center && Number.isFinite(center.x) && Number.isFinite(center.y))) {
+    if (!center) {
       return this.intersectSegment(ray, current, after, currentBest);
     }
 
@@ -218,44 +230,6 @@ export class Glass extends BaseGlass {
     };
   }
 
-  // ── Ray interaction ──────────────────────────────────────────────────────
-
-  public override onRayIncident(
-    ray: SimulationRay,
-    intersection: IntersectionResult,
-    config?: RayCallConfig,
-  ): RayInteractionResult {
-    if ((config?.lensRimBlockingEnabled ?? false) && intersection.hitOnApertureEdge) {
-      return { isAbsorbed: true };
-    }
-
-    const incidentType = this.getIncidentType(ray, intersection.point);
-
-    if (incidentType === 0) {
-      return {
-        isAbsorbed: false,
-        outgoingRay: { ...ray, origin: intersection.point },
-      };
-    }
-
-    if (Number.isNaN(incidentType)) {
-      return { isAbsorbed: true };
-    }
-
-    const n1 =
-      incidentType === 1
-        ? this.getRefIndexAt(intersection.point, ray)
-        : 1 / this.getRefIndexAt(intersection.point, ray);
-
-    let normal = intersection.normal;
-    const cosI = -(normal.x * ray.direction.x + normal.y * ray.direction.y);
-    if (cosI < 0) {
-      normal = point(-normal.x, -normal.y);
-    }
-
-    return this.refractRay(ray, intersection.point, normal, n1, config?.partialReflectionEnabled ?? true);
-  }
-
   // ── Inside/outside determination ─────────────────────────────────────────
 
   public getIncidentType(ray: SimulationRay, surfacePoint: Point): number {
@@ -300,23 +274,19 @@ export class Glass extends BaseGlass {
     const p3 = point(arcControlPoint.x, arcControlPoint.y);
     const p2 = point(after.x, after.y);
 
-    const center = linesIntersection(perpendicularBisector(segment(p1, p3)), perpendicularBisector(segment(p2, p3)));
+    const center = arcCenter(p1, p2, p3);
 
-    if (!(center && Number.isFinite(center.x) && Number.isFinite(center.y))) {
+    if (!center) {
       return this.countSegmentIntersections(origin, dir, current, after);
     }
 
     const r = distance(center, p3);
-    const hits = rayCircleIntersections(origin, dir, circle(center, r));
+    // The sample sits in the incident medium, so a wall a fraction of a millimetre away must
+    // still count: skipping it would flip inside/outside.
+    const hits = rayCircleIntersections(origin, dir, circle(center, r), PARITY_MIN_DISTANCE_M);
     let count = 0;
 
     for (const hit of hits) {
-      // The sample sits in the incident medium, so a wall a fraction of a
-      // millimetre away must still count. Skipping MIN_RAY_LENGTH_SQ here
-      // dropped that crossing and flipped inside/outside.
-      if (distanceSquared(hit.point, origin) < PARITY_MIN_DISTANCE_SQ) {
-        continue;
-      }
       if (!isHitOnArc(hit.point, p1, p2, p3)) {
         continue;
       }
@@ -327,11 +297,7 @@ export class Glass extends BaseGlass {
 
   private countSegmentIntersections(origin: Point, dir: Point, a: GlassPathPoint, b: GlassPathPoint): number {
     const seg = segment(point(a.x, a.y), point(b.x, b.y));
-    const hit = raySegmentIntersection(origin, dir, seg);
-    if (hit && distanceSquared(hit.point, origin) >= PARITY_MIN_DISTANCE_SQ) {
-      return 1;
-    }
-    return 0;
+    return raySegmentIntersection(origin, dir, seg, PARITY_MIN_DISTANCE_M) ? 1 : 0;
   }
 
   // ── Vertex editing (prisms only; no arc points) ────────────────────────────
@@ -355,12 +321,10 @@ export class Glass extends BaseGlass {
    * Only valid for plain polygons (no arc points).
    */
   public removeVertex(vertexIndex: number): boolean {
-    if (this.path.length <= 3 || this.path.some((v) => v.arc)) {
+    if (vertexIndex < 0 || this.path.length <= 3 || this.path.some((v) => v.arc)) {
       return false;
     }
-    const n = this.path.length;
-    const i = ((vertexIndex % n) + n) % n;
-    this.path.splice(i, 1);
+    this.path.splice(vertexIndex % this.path.length, 1);
     return true;
   }
 

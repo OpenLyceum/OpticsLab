@@ -9,8 +9,8 @@
 
 import { DEFAULT_REFRACTIVE_INDEX } from "../../../OpticsLabConstants.js";
 import { ELEMENT_TYPE_PLANE_GLASS } from "../../../OpticsLabIdentifiers.js";
-import { type Bounds, type Point, point, rayLineIntersection, segment, segmentNormal } from "../optics/Geometry.js";
-import type { IntersectionResult, RayCallConfig, RayInteractionResult, SimulationRay } from "../optics/OpticsTypes.js";
+import { type Bounds, type Point, rayLineIntersection, segment, segmentNormal } from "../optics/Geometry.js";
+import type { IntersectionResult, SimulationRay } from "../optics/OpticsTypes.js";
 import { BaseGlass } from "./BaseGlass.js";
 
 export class HalfPlaneGlass extends BaseGlass {
@@ -20,8 +20,7 @@ export class HalfPlaneGlass extends BaseGlass {
   public p2: Point;
 
   public constructor(p1: Point, p2: Point, refIndex = DEFAULT_REFRACTIVE_INDEX) {
-    // cauchyB=0 preserves current behaviour (no dispersion); partialReflect=true
-    super(refIndex, 0, true);
+    super(refIndex);
     this.p1 = p1;
     this.p2 = p2;
   }
@@ -50,26 +49,6 @@ export class HalfPlaneGlass extends BaseGlass {
     const n = segmentNormal(segment(this.p1, this.p2));
     const side = (sample.x - this.p1.x) * n.x + (sample.y - this.p1.y) * n.y;
     return side > 0 ? -1 : 1;
-  }
-
-  public override onRayIncident(
-    ray: SimulationRay,
-    intersection: IntersectionResult,
-    config?: RayCallConfig,
-  ): RayInteractionResult {
-    const incidentType = this.getIncidentType(ray, intersection.point);
-    const n1 =
-      incidentType === 1
-        ? this.getRefIndexAt(intersection.point, ray)
-        : 1 / this.getRefIndexAt(intersection.point, ray);
-
-    let normal = intersection.normal;
-    const cosI = -(normal.x * ray.direction.x + normal.y * ray.direction.y);
-    if (cosI < 0) {
-      normal = point(-normal.x, -normal.y);
-    }
-
-    return this.refractRay(ray, intersection.point, normal, n1, config?.partialReflectionEnabled ?? true);
   }
 
   public serialize(): Record<string, unknown> {

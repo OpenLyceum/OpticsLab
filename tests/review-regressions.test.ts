@@ -23,12 +23,18 @@
 import { Tandem } from "scenerystack/tandem";
 import { describe, expect, it } from "vitest";
 import { LineBlocker } from "../src/common/model/blockers/LineBlocker.js";
+import { FiberOpticElement } from "../src/common/model/fiber/FiberOpticElement.js";
 import { BiconcaveLens } from "../src/common/model/glass/BiconcaveLens.js";
 import { BiconvexLens } from "../src/common/model/glass/BiconvexLens.js";
+import { EquilateralPrism } from "../src/common/model/glass/EquilateralPrism.js";
+import type { Glass } from "../src/common/model/glass/Glass.js";
 import { IdealLens } from "../src/common/model/glass/IdealLens.js";
 import { PlanoConcaveLens } from "../src/common/model/glass/PlanoConcaveLens.js";
 import { PlanoConvexLens } from "../src/common/model/glass/PlanoConvexLens.js";
+import { PorroPrism } from "../src/common/model/glass/PorroPrism.js";
+import { RightAnglePrism } from "../src/common/model/glass/RightAnglePrism.js";
 import { SphericalLens } from "../src/common/model/glass/SphericalLens.js";
+import { ArcLightSource } from "../src/common/model/light-sources/ArcLightSource.js";
 import { BeamSource } from "../src/common/model/light-sources/BeamSource.js";
 import { DivergentBeam } from "../src/common/model/light-sources/DivergentBeam.js";
 import { PointSourceElement } from "../src/common/model/light-sources/PointSourceElement.js";
@@ -481,4 +487,61 @@ describe("PhET-iO element replacement synchronization", () => {
     expect(updatedResult).not.toBe(cachedResult);
     expect(updatedResult.rays[0]?.origin).toEqual(point(3, 4));
   });
+});
+
+// ── Fixed-shape prisms keep their rotation ──────────────────────────────────
+
+describe("fixed-shape prisms", () => {
+  const cases = [
+    [
+      "equilateral",
+      () => new EquilateralPrism(point(1, 2), 0.5),
+      (p: Glass, v: number) => (p as EquilateralPrism).setSize(v),
+    ],
+    [
+      "right-angle",
+      () => new RightAnglePrism(point(1, 2), 0.5),
+      (p: Glass, v: number) => (p as RightAnglePrism).setLegLength(v),
+    ],
+    ["Porro", () => new PorroPrism(point(1, 2), 0.5), (p: Glass, v: number) => (p as PorroPrism).setLegLength(v)],
+  ] as const;
+
+  it.each(cases)("%s: resizing scales the shape about its centroid without turning it", (_name, create, resize) => {
+    const prism = create();
+    prism.setRotation(0.5);
+    const before = prism.path.map(({ x, y }) => ({ x, y }));
+    resize(prism, 0.55);
+    prism.path.forEach((vertex, i) => {
+      expect(vertex.x).toBeCloseTo(1 + ((before[i]?.x ?? 0) - 1) * 1.1, 10);
+      expect(vertex.y).toBeCloseTo(2 + ((before[i]?.y ?? 0) - 2) * 1.1, 10);
+    });
+  });
+
+  it.each(cases)("%s: size and rotation survive serialization", (_name, create, resize) => {
+    const prism = create();
+    prism.setRotation(-2);
+    resize(prism, 0.8);
+    const restored = deserializeElement(prism.serialize()) as Glass;
+    restored.path.forEach((vertex, i) => {
+      expect(vertex.x).toBeCloseTo(prism.path[i]?.x ?? Number.NaN, 10);
+      expect(vertex.y).toBeCloseTo(prism.path[i]?.y ?? Number.NaN, 10);
+    });
+  });
+});
+
+it("a fibre keeps its bend-loss settings through serialization", () => {
+  const p = (x: number) => point(x, 0);
+  const fibre = new FiberOpticElement(p(0), p(1), p(2), p(3), p(4), 0.1, 1.5, 0.5, 1.62, 0, 9);
+  const restored = deserializeElement(fibre.serialize()) as FiberOpticElement;
+  expect(restored.bendLossCoeff).toBe(0);
+  expect(restored.criticalBendRadius).toBe(9);
+});
+
+it.each([0.2, 0.5, 2])("the arc source is symmetric about its direction at ray density %s", (density) => {
+  const direction = 0.7;
+  const rays = new ArcLightSource(point(0, 0), direction, Math.PI / 6, 1).emitRays(density, "rays");
+  const offsets = rays.map((ray) => Math.atan2(ray.direction.y, ray.direction.x) - direction);
+  expect(offsets.length).toBeGreaterThan(5);
+  expect(offsets.reduce((sum, offset) => sum + offset, 0)).toBeCloseTo(0, 10);
+  expect(Math.max(...offsets)).toBeLessThan(Math.PI / 12);
 });

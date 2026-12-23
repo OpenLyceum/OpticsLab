@@ -34,7 +34,7 @@ Model space uses **metres**, y up; 100 view pixels per metre at default zoom. Ai
 |---|---|---|---|
 | Position | (x, y) | m | grid spacing 1 m (0.1 – 2 m) |
 | Wavelength | λ | nm | per ray; drives dispersion and display colour |
-| Base refractive index | n₀ | — | 1.5 |
+| Refractive index at 589 nm | n₀ | — | 1.5 (1 – 3) |
 | Cauchy coefficient | B | µm² | 0.004 (0 disables dispersion) |
 | Focal length (ideal lens / mirror) | f | m | 1.0 |
 | Beam-splitter transmission | T | — | 0.5 (0 – 1) |
@@ -58,11 +58,19 @@ equations. Reflected rays with combined brightness below 0.01 are not spawned.
 **Dispersion (Cauchy).** For a ray of wavelength λ (in nm):
 
 ```
-n(λ) = n₀ + B / (λ² · 10⁻⁶)        (B in µm², λ² converted from nm² to µm²)
+n(λ) = n₀ + B · (n₀ − 1)/0.5 · (1/λ² − 1/λ₀²)        (B in µm², λ in µm, λ₀ = 0.589 µm)
 ```
 
-With the defaults (n₀ = 1.5, B = 0.004 µm²) n ≈ 1.511 at 600 nm, enough to fan white light in a
-prism.
+The index shown in the edit panel, n₀, is the index at the yellow sodium line (589 nm). The factor
+(n₀ − 1)/0.5 gives every glass the same Abbe number (about 65), so a piece with n₀ = 1.00 behaves
+exactly like air. With the defaults (n₀ = 1.5, B = 0.004 µm²) n is 1.513 at 400 nm and 1.497 at
+700 nm, enough to fan white light in a prism.
+
+**Glass in contact.** Where two pieces of glass touch, light passes directly from one index to the
+other: two touching slabs of the same glass act as one thicker slab, and a cemented doublet refracts
+at its inner surface with the ratio n₁/n₂. Any real gap, however thin, is traced as air (surfaces
+within 1 µm count as touching). Where two pieces *overlap*, their indices multiply. A mirror, blocker,
+detector, grating or ideal lens lying exactly on a glass face acts on the light inside the glass.
 
 **Mirrors and beam splitters.** Mirrors obey the law of reflection. A beam splitter transmits a
 fraction T of each polarization channel straight through and reflects 1 − T; it is a schematic
@@ -85,7 +93,8 @@ orders. Orders whose weight is below 0.001 are not traced; their share of the po
 truncation rather than redistributed to the traced orders.
 
 **Optical fibre.** A fibre is a core of index 1.62 inside a cladding of index 1.5, along a Catmull–Rom
-centreline, so rays are guided by total internal reflection. Where the local bend radius R is
+centreline, so rays are guided by total internal reflection. Light enters the core directly from air
+at the end face, so a straight fibre accepts a cone of half-angle asin √(n_core² − n_clad²), about 38°. Where the local bend radius R is
 tighter than the critical radius R_c (default 0.5 m), outgoing rays are attenuated by
 exp(−α (κ − κ_c)/κ_c) with κ = 1/R, κ_c = 1/R_c and α = 2.
 
@@ -108,8 +117,8 @@ The construction lines are pedagogical overlays and carry no power.
   orders; grating orders use a sinc² envelope, not a full multi-slit calculation.
 - **Two-dimensional cross-sections.** Elements are 2D; out-of-plane tilt, vignetting and 3D
   aberrations are not modelled.
-- **Dispersion** is a single-term Cauchy law with the same default B for every glass element
-  (the circular glass is created with B = 0); it is not fitted to a catalogue glass.
+- **Dispersion** is a single-term Cauchy law with the same B for every glass element; it is not
+  fitted to a catalogue glass.
 - **Polarization** is bookkeeping only: two brightness channels used by Fresnel reflection. There
   are no polarizers or wave plates.
 - **Detectors** record incident ray power into a spatial histogram, optionally accumulated over a
