@@ -48,7 +48,7 @@ export class DivergentBeamView extends BaseOpticalElementView {
     tandem: Tandem,
     viewOptions?: ViewOptionsModel,
   ) {
-    super();
+    super(source);
     this.source = source;
     this.modelViewTransform = modelViewTransform;
     const handlesVisibleProperty = viewOptions?.handlesVisibleProperty ?? new BooleanProperty(true);
@@ -78,6 +78,7 @@ export class DivergentBeamView extends BaseOpticalElementView {
       modelViewTransform,
       tandem.createTandem("handle1DragListener"),
       handlesVisibleProperty,
+      "firstEnd",
     );
     this.handle2 = makeEndpointHandle(
       () => source.p2,
@@ -88,6 +89,7 @@ export class DivergentBeamView extends BaseOpticalElementView {
       modelViewTransform,
       tandem.createTandem("handle2DragListener"),
       handlesVisibleProperty,
+      "secondEnd",
     );
 
     this.addChild(this.shieldPath);
@@ -175,8 +177,6 @@ export class DivergentBeamView extends BaseOpticalElementView {
 
     this.handle1.syncToModel();
     this.handle2.syncToModel();
-
-    this.rebuildEmitter.emit();
   }
 }
 

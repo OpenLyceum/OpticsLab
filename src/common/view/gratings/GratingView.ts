@@ -13,6 +13,7 @@ import type { ModelViewTransform2 } from "scenerystack/phetcommon";
 import type { Path, RichDragListener } from "scenerystack/scenery";
 import type { Tandem } from "scenerystack/tandem";
 import OpticsLabNamespace from "../../../OpticsLabNamespace.js";
+import type { BaseElement } from "../../model/optics/BaseElement.js";
 import type { Point } from "../../model/optics/Geometry.js";
 import { BaseOpticalElementView } from "../BaseOpticalElementView.js";
 import {
@@ -26,7 +27,7 @@ import {
 import type { ViewOptionsModel } from "../ViewOptionsModel.js";
 
 /** Model shape shared by gratings: a segment between two endpoints. */
-export type TwoPointGrating = { p1: Point; p2: Point };
+export type TwoPointGrating = BaseElement & { p1: Point; p2: Point };
 
 /** View-space frame at one groove position: center, unit normal, unit tangent. */
 export type GrooveFrame = { cx: number; cy: number; nx: number; ny: number; tx: number; ty: number };
@@ -58,7 +59,7 @@ export abstract class GratingView extends BaseOpticalElementView {
     groovePath: Path,
     grooveCount: number,
   ) {
-    super();
+    super(grating);
     this.grating = grating;
     this.modelViewTransform = modelViewTransform;
     this.linePaths = linePaths;
@@ -77,6 +78,7 @@ export abstract class GratingView extends BaseOpticalElementView {
         modelViewTransform,
         tandem.createTandem(tandemName),
         handlesVisibleProperty,
+        key === "p1" ? "firstEnd" : "secondEnd",
       );
     this.handle1 = makeEndpoint("p1", "handle1DragListener");
     this.handle2 = makeEndpoint("p2", "handle2DragListener");
@@ -135,7 +137,6 @@ export abstract class GratingView extends BaseOpticalElementView {
 
     this.handle1.syncToModel();
     this.handle2.syncToModel();
-    this.rebuildEmitter.emit();
   }
 }
 

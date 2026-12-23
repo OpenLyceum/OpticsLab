@@ -128,6 +128,10 @@ export class EditContainerNode extends Node {
     onDelete: (e: OpticalElement) => void,
     onDismiss: () => void,
   ): void {
+    // End any slider interaction first (e.g. Escape or Delete while an arrow key is held). A slider
+    // disposed mid-interaction would leave the keyboard pointer attached and block every other slider.
+    this.interruptSubtreeInput();
+
     // Dispose the previous panel subtree. Node.dispose() leaves children
     // (NumberControl layout wrappers, button chrome, Texts linked to string
     // Properties) alive — disposeSubtree releases them.

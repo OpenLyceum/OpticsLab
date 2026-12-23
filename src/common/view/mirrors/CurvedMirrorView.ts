@@ -23,6 +23,7 @@ import {
   MIRROR_FRONT_WIDTH,
 } from "../../../OpticsLabConstants.js";
 import OpticsLabNamespace from "../../../OpticsLabNamespace.js";
+import type { BaseElement } from "../../model/optics/BaseElement.js";
 import type { Point } from "../../model/optics/Geometry.js";
 import { BaseOpticalElementView } from "../BaseOpticalElementView.js";
 import {
@@ -39,7 +40,7 @@ import {
 import type { ViewOptionsModel } from "../ViewOptionsModel.js";
 
 /** Model shape shared by every curved mirror: endpoints plus a vertex. */
-export type ThreePointMirror = { p1: Point; p2: Point; p3: Point };
+export type ThreePointMirror = BaseElement & { p1: Point; p2: Point; p3: Point };
 
 type MirrorArm = { backPath: Path; frontPath: Path; bodyHitPath: Path };
 
@@ -68,7 +69,7 @@ export abstract class CurvedMirrorView<M extends ThreePointMirror> extends BaseO
     viewOptions: ViewOptionsModel,
     armCount: 1 | 2 = 1,
   ) {
-    super();
+    super(mirror);
     this.mirror = mirror;
     this.modelViewTransform = modelViewTransform;
 
@@ -104,10 +105,14 @@ export abstract class CurvedMirrorView<M extends ThreePointMirror> extends BaseO
         modelViewTransform,
         tandem.createTandem(tandemName),
         viewOptions.handlesVisibleProperty,
+        key === "p1" ? "firstEnd" : "secondEnd",
       );
     this.handle1 = makeEndpoint("p1", "handle1DragListener");
     this.handle2 = makeEndpoint("p2", "handle2DragListener");
-    this.handle3 = createHandle(mirror.p3, modelViewTransform, viewOptions.handlesVisibleProperty);
+    this.handle3 = createHandle(mirror.p3, modelViewTransform, viewOptions.handlesVisibleProperty, {
+      view: this,
+      purpose: "curvature",
+    });
 
     for (const arm of this.arms) {
       this.addChild(arm.bodyHitPath);
@@ -207,8 +212,6 @@ export abstract class CurvedMirrorView<M extends ThreePointMirror> extends BaseO
     this.handle2.syncToModel();
     this.handle3.x = mvt.modelToViewX(p3.x);
     this.handle3.y = mvt.modelToViewY(p3.y);
-
-    this.rebuildEmitter.emit();
   }
 }
 

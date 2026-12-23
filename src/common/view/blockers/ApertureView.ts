@@ -35,7 +35,7 @@ export class ApertureView extends BaseOpticalElementView {
     tandem: Tandem,
     viewOptions?: ViewOptionsModel,
   ) {
-    super();
+    super(aperture);
     this.aperture = aperture;
     this.modelViewTransform = modelViewTransform;
     const handlesVisibleProperty = viewOptions?.handlesVisibleProperty ?? new BooleanProperty(true);
@@ -59,6 +59,7 @@ export class ApertureView extends BaseOpticalElementView {
       modelViewTransform,
       tandem.createTandem("handle1DragListener"),
       handlesVisibleProperty,
+      "firstEnd",
     );
     this.handle2 = makeEndpointHandle(
       () => aperture.p2,
@@ -69,6 +70,7 @@ export class ApertureView extends BaseOpticalElementView {
       modelViewTransform,
       tandem.createTandem("handle2DragListener"),
       handlesVisibleProperty,
+      "secondEnd",
     );
     this.handle3 = makeEndpointHandle(
       () => aperture.p3,
@@ -79,6 +81,7 @@ export class ApertureView extends BaseOpticalElementView {
       modelViewTransform,
       tandem.createTandem("handle3DragListener"),
       handlesVisibleProperty,
+      "firstOpeningEdge",
     );
     this.handle4 = makeEndpointHandle(
       () => aperture.p4,
@@ -89,6 +92,7 @@ export class ApertureView extends BaseOpticalElementView {
       modelViewTransform,
       tandem.createTandem("handle4DragListener"),
       handlesVisibleProperty,
+      "secondOpeningEdge",
     );
 
     this.addChild(this.backPath);
@@ -152,7 +156,6 @@ export class ApertureView extends BaseOpticalElementView {
     this.handle2.syncToModel();
     this.handle3.syncToModel();
     this.handle4.syncToModel();
-    this.rebuildEmitter.emit();
   }
 }
 

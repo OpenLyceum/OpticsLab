@@ -38,9 +38,9 @@
     "legLength": "Cateto (m)",
     "size": "Tamaño (m)",
     "length": "Longitud (m)",
-    "refractiveIndex": "Índice de ref.",
-    "claddingRefractiveIndex": "n del revestimiento",
-    "coreRefractiveIndex": "n del núcleo",
+    "refractiveIndex": "Índice (589 nm)",
+    "claddingRefractiveIndex": "n del revestimiento (589 nm)",
+    "coreRefractiveIndex": "n del núcleo (589 nm)",
     "coreFraction": "Fracción del núcleo",
     "focalLength": "Distancia focal (m)",
     "radiusOfCurvature": "Radio de curvatura (m)",
@@ -185,36 +185,33 @@
       "screenSummary": {
         "playArea": "El área de juego es un banco óptico donde los rayos de luz viajan a través de elementos ópticos como lentes, espejos, divisores de haz, redes de difracción y detectores. Los rayos trazan sus trayectorias a medida que cambia la escena.",
         "controlArea": "Los controles agregan elementos ópticos desde un carrusel de componentes, editan los parámetros del elemento seleccionado, usan herramientas de medición, y descargan o reinician la escena. Un botón Restablecer todo devuelve la simulación a su estado inicial.",
-        "interactionHint": "Agrega elementos ópticos desde el carrusel y colócalos en el banco para trazar los rayos de luz a través de tu montaje."
+        "interactionHint": "Llega al carrusel con la tecla Tab y pulsa Intro sobre un componente para añadirlo, o arrástralo al banco. Después coloca los elementos para trazar los rayos de luz."
       }
     },
     "lab": {
       "screenSummary": {
         "playArea": "El área de juego es un banco óptico donde los rayos de luz viajan a través de elementos ópticos como lentes, espejos, divisores de haz, redes de difracción y detectores. Los rayos trazan sus trayectorias a medida que cambia la escena.",
         "controlArea": "Los controles agregan elementos ópticos desde un carrusel de componentes, editan los parámetros del elemento seleccionado, usan herramientas de medición, y descargan o reinician la escena. Un botón Restablecer todo devuelve la simulación a su estado inicial.",
-        "interactionHint": "Agrega elementos ópticos desde el carrusel y colócalos en el banco para trazar los rayos de luz a través de tu montaje."
+        "interactionHint": "Llega al carrusel con la tecla Tab y pulsa Intro sobre un componente para añadirlo, o arrástralo al banco. Después coloca los elementos para trazar los rayos de luz."
       }
     },
     "presets": {
       "screenSummary": {
         "playArea": "El área de juego es un banco óptico donde los rayos de luz viajan a través de elementos ópticos como lentes, espejos, divisores de haz, redes de difracción y detectores. Los rayos trazan sus trayectorias a medida que cambia la escena.",
         "controlArea": "Los controles agregan elementos ópticos desde un carrusel de componentes, editan los parámetros del elemento seleccionado, usan herramientas de medición, y descargan o reinician la escena. Un botón Restablecer todo devuelve la simulación a su estado inicial.",
-        "interactionHint": "Agrega elementos ópticos desde el carrusel y colócalos en el banco para trazar los rayos de luz a través de tu montaje."
+        "interactionHint": "Llega al carrusel con la tecla Tab y pulsa Intro sobre un componente para añadirlo, o arrástralo al banco. Después coloca los elementos para trazar los rayos de luz."
       }
     },
     "diffraction": {
       "screenSummary": {
         "playArea": "El área de juego es un banco óptico donde los rayos de luz viajan a través de elementos ópticos como lentes, espejos, divisores de haz, redes de difracción y detectores. Los rayos trazan sus trayectorias a medida que cambia la escena.",
         "controlArea": "Los controles agregan elementos ópticos desde un carrusel de componentes, editan los parámetros del elemento seleccionado, usan herramientas de medición, y descargan o reinician la escena. Un botón Restablecer todo devuelve la simulación a su estado inicial.",
-        "interactionHint": "Agrega elementos ópticos desde el carrusel y colócalos en el banco para trazar los rayos de luz a través de tu montaje."
+        "interactionHint": "Llega al carrusel con la tecla Tab y pulsa Intro sobre un componente para añadirlo, o arrástralo al banco. Después coloca los elementos para trazar los rayos de luz."
       }
     },
     "common": {
       "acquireDetector": "Adquirir lectura del detector",
       "elementProperties": "Propiedades del elemento",
-      "rotateElement": "Girar el elemento",
-      "firstSurfaceCurvature": "Ajustar la curvatura de la primera superficie",
-      "secondSurfaceCurvature": "Ajustar la curvatura de la segunda superficie",
       "observerRadius": "Ajustar el radio del observador",
       "moveDetectorChart": "Mover el gráfico del detector",
       "wavelength": "Longitud de onda (nm)",
@@ -222,11 +219,31 @@
       "closeEditPanel": "Cerrar el panel de edición",
       "deleteElement": "Eliminar el elemento seleccionado",
       "closeInfoDialog": "Cerrar el cuadro de ayuda",
-      "carouselPage": "Explorar componentes",
+      "previousComponents": "Componentes anteriores",
+      "nextComponents": "Componentes siguientes",
+      "addComponentPattern": "Añadir: {{name}}",
+      "addComponentHelp": "Añade el componente en el centro del banco.",
       "resetAll": "Restablecer todo",
-      "dragHandle": "Controlador de arrastre",
+      "handlePattern": "{{name}}: {{purpose}}",
+      "handles": {
+        "firstEnd": "primer extremo",
+        "secondEnd": "segundo extremo",
+        "firstOpeningEdge": "primer borde de la abertura",
+        "secondOpeningEdge": "segundo borde de la abertura",
+        "curvature": "curvatura",
+        "firstSurfaceCurvature": "curvatura de la primera superficie",
+        "secondSurfaceCurvature": "curvatura de la segunda superficie",
+        "direction": "dirección",
+        "spread": "apertura angular",
+        "center": "centro",
+        "radius": "radio",
+        "rotation": "rotación",
+        "sizeCornerPattern": "tamaño, vértice {{number}}",
+        "cornerPattern": "vértice {{number}}",
+        "controlPointPattern": "punto de control {{number}}"
+      },
       "dragHandleHelp": "Usa las flechas del teclado para ajustar.",
-      "dragBody": "Mover elemento",
+      "moveElementPattern": "Mover: {{name}}",
       "dragBodyHelp": "Usa las flechas del teclado para mover.",
       "observerHelp": "Usa las flechas del teclado para mover al observador.",
       "currentDetailsPattern": "Elementos ópticos en el banco: {{count}}. {{selection}}",

@@ -48,7 +48,7 @@ export class HalfPlaneGlassView extends BaseOpticalElementView {
     tandem: Tandem,
     viewOptions?: ViewOptionsModel,
   ) {
-    super();
+    super(glass);
     this.glass = glass;
     this.modelViewTransform = modelViewTransform;
 
@@ -74,6 +74,7 @@ export class HalfPlaneGlassView extends BaseOpticalElementView {
       modelViewTransform,
       tandem.createTandem("handle1DragListener"),
       handlesVisibleProperty,
+      "firstEnd",
     );
     this.handle2 = makeEndpointHandle(
       () => glass.p2,
@@ -84,6 +85,7 @@ export class HalfPlaneGlassView extends BaseOpticalElementView {
       modelViewTransform,
       tandem.createTandem("handle2DragListener"),
       handlesVisibleProperty,
+      "secondEnd",
     );
 
     // Glass fill drawn first (behind everything)
@@ -178,7 +180,6 @@ export class HalfPlaneGlassView extends BaseOpticalElementView {
       .lineTo(ex2 + nlvx * HALF_PLANE_GLASS_DEPTH_PX, ey2 + nlvy * HALF_PLANE_GLASS_DEPTH_PX)
       .lineTo(ex1 + nlvx * HALF_PLANE_GLASS_DEPTH_PX, ey1 + nlvy * HALF_PLANE_GLASS_DEPTH_PX)
       .close();
-    this.rebuildEmitter.emit();
   }
 }
 

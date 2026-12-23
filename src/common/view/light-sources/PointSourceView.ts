@@ -33,7 +33,7 @@ export class PointSourceView extends BaseOpticalElementView {
   private readonly source: PointSourceElement;
   private readonly modelViewTransform: ModelViewTransform2;
   public constructor(source: PointSourceElement, modelViewTransform: ModelViewTransform2, tandem: Tandem) {
-    super();
+    super(source);
     this.source = source;
     this.modelViewTransform = modelViewTransform;
 
@@ -98,7 +98,6 @@ export class PointSourceView extends BaseOpticalElementView {
       spokeShape.lineTo(modelViewTransform.modelToViewX(outerMx), modelViewTransform.modelToViewY(outerMy));
     }
     this.spokePath.shape = spokeShape;
-    this.rebuildEmitter.emit();
   }
 }
 

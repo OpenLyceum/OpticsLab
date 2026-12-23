@@ -6,7 +6,6 @@
  */
 
 import { Range } from "scenerystack/dot";
-import { Tandem } from "scenerystack/tandem";
 import { StringManager } from "../../../i18n/StringManager.js";
 import {
   BRIGHTNESS_CONTROL_DELTA,
@@ -16,8 +15,6 @@ import {
   DIVERGENCE_MIN_DEG,
   EMISSION_ANGLE_MAX_DEG,
   EMISSION_ANGLE_MIN_DEG,
-  WAVELENGTH_MAX_NM,
-  WAVELENGTH_MIN_NM,
 } from "../../../OpticsLabConstants.js";
 import type { ArcLightSource } from "../../model/light-sources/ArcLightSource.js";
 import type { BeamSource } from "../../model/light-sources/BeamSource.js";
@@ -25,262 +22,117 @@ import type { ContinuousSpectrumSource } from "../../model/light-sources/Continu
 import type { DivergentBeam } from "../../model/light-sources/DivergentBeam.js";
 import type { PointSourceElement } from "../../model/light-sources/PointSourceElement.js";
 import type { SingleRaySource } from "../../model/light-sources/SingleRaySource.js";
+import type { BaseElement } from "../../model/optics/BaseElement.js";
 import {
+  buildAngleControl,
   buildDirectionAngleAboutP1Control,
-  buildDirectionAngleControl,
+  buildEditControl,
   buildSegmentAngleControl,
   buildSegmentLengthControl,
-  makeControl,
-  makeWavelengthControl,
+  buildWavelengthControl,
+  radiansToDegrees360,
 } from "./EditControlHelpers.js";
-import type { EditControlsResult } from "./EditControlsResult.js";
+import { type EditControl, type EditControlsResult, toEditControlsResult } from "./EditControlsResult.js";
+
+function buildBrightnessControl(
+  element: BaseElement & { brightness: number },
+  triggerRebuild: () => void,
+): EditControl {
+  return buildEditControl({
+    element,
+    label: StringManager.getInstance().getControlStrings().brightnessStringProperty,
+    range: new Range(BRIGHTNESS_MIN, BRIGHTNESS_MAX),
+    delta: BRIGHTNESS_CONTROL_DELTA,
+    read: () => element.brightness,
+    write: (v) => {
+      element.brightness = v;
+    },
+    triggerRebuild,
+  });
+}
+
+function buildBeamHeightControl(element: BeamSource | DivergentBeam, triggerRebuild: () => void): EditControl {
+  return buildSegmentLengthControl(element, triggerRebuild, {
+    label: StringManager.getInstance().getControlStrings().heightStringProperty,
+  });
+}
 
 export function buildArcLightSourceControls(element: ArcLightSource, triggerRebuild: () => void): EditControlsResult {
-  const controlStrings = StringManager.getInstance().getControlStrings();
-  const { control: directionAngleControl, refresh: refreshDirectionAngle } = buildDirectionAngleControl(
-    () => element.direction,
-    (rad) => {
-      element.direction = rad;
-    },
-    controlStrings.angleStringProperty,
-    triggerRebuild,
-    Tandem.OPTIONAL,
+  return toEditControlsResult(
+    buildBrightnessControl(element, triggerRebuild),
+    buildAngleControl(
+      element,
+      () => radiansToDegrees360(element.direction),
+      (deg) => {
+        element.direction = deg * (Math.PI / 180);
+      },
+      triggerRebuild,
+    ),
+    buildEditControl({
+      element,
+      label: StringManager.getInstance().getControlStrings().emissionAngleStringProperty,
+      range: new Range(EMISSION_ANGLE_MIN_DEG, EMISSION_ANGLE_MAX_DEG),
+      delta: 1,
+      read: () => element.emissionAngle * (180 / Math.PI),
+      write: (v) => {
+        element.emissionAngle = v * (Math.PI / 180);
+      },
+      triggerRebuild,
+    }),
+    buildWavelengthControl(element, triggerRebuild),
   );
-  return {
-    controls: [
-      makeControl(
-        controlStrings.brightnessStringProperty,
-        element.brightness,
-        new Range(BRIGHTNESS_MIN, BRIGHTNESS_MAX),
-        BRIGHTNESS_CONTROL_DELTA,
-        (v) => {
-          element.brightness = v;
-        },
-        triggerRebuild,
-        Tandem.OPTIONAL,
-      ),
-      directionAngleControl,
-      makeControl(
-        controlStrings.emissionAngleStringProperty,
-        element.emissionAngle * (180 / Math.PI),
-        new Range(EMISSION_ANGLE_MIN_DEG, EMISSION_ANGLE_MAX_DEG),
-        1,
-        (v) => {
-          element.emissionAngle = v * (Math.PI / 180);
-        },
-        triggerRebuild,
-        Tandem.OPTIONAL,
-      ),
-      makeWavelengthControl(
-        element.wavelength,
-        new Range(WAVELENGTH_MIN_NM, WAVELENGTH_MAX_NM),
-        (v) => {
-          element.wavelength = v;
-        },
-        triggerRebuild,
-        Tandem.OPTIONAL,
-      ),
-    ],
-    refreshCallback: refreshDirectionAngle,
-  };
 }
 
 export function buildPointSourceControls(element: PointSourceElement, triggerRebuild: () => void): EditControlsResult {
-  const controlStrings = StringManager.getInstance().getControlStrings();
-  return {
-    controls: [
-      makeControl(
-        controlStrings.brightnessStringProperty,
-        element.brightness,
-        new Range(BRIGHTNESS_MIN, BRIGHTNESS_MAX),
-        BRIGHTNESS_CONTROL_DELTA,
-        (v) => {
-          element.brightness = v;
-        },
-        triggerRebuild,
-        Tandem.OPTIONAL,
-      ),
-      makeWavelengthControl(
-        element.wavelength,
-        new Range(WAVELENGTH_MIN_NM, WAVELENGTH_MAX_NM),
-        (v) => {
-          element.wavelength = v;
-        },
-        triggerRebuild,
-        Tandem.OPTIONAL,
-      ),
-    ],
-    refreshCallback: null,
-  };
+  return toEditControlsResult(
+    buildBrightnessControl(element, triggerRebuild),
+    buildWavelengthControl(element, triggerRebuild),
+  );
 }
 
 export function buildBeamSourceControls(element: BeamSource, triggerRebuild: () => void): EditControlsResult {
-  const controlStrings = StringManager.getInstance().getControlStrings();
-  const { control: heightControl, refresh: refreshHeight } = buildSegmentLengthControl(
-    element,
-    controlStrings.heightStringProperty,
-    triggerRebuild,
-    Tandem.OPTIONAL,
+  return toEditControlsResult(
+    buildBrightnessControl(element, triggerRebuild),
+    buildSegmentAngleControl(element, triggerRebuild),
+    buildBeamHeightControl(element, triggerRebuild),
+    buildWavelengthControl(element, triggerRebuild),
   );
-  const { control: angleControl, refresh: refreshAngle } = buildSegmentAngleControl(
-    element,
-    controlStrings.angleStringProperty,
-    triggerRebuild,
-    Tandem.OPTIONAL,
-  );
-  const refresh = (): void => {
-    refreshHeight();
-    refreshAngle();
-  };
-  return {
-    controls: [
-      makeControl(
-        controlStrings.brightnessStringProperty,
-        element.brightness,
-        new Range(BRIGHTNESS_MIN, BRIGHTNESS_MAX),
-        BRIGHTNESS_CONTROL_DELTA,
-        (v) => {
-          element.brightness = v;
-        },
-        triggerRebuild,
-        Tandem.OPTIONAL,
-      ),
-      angleControl,
-      heightControl,
-      makeWavelengthControl(
-        element.wavelength,
-        new Range(WAVELENGTH_MIN_NM, WAVELENGTH_MAX_NM),
-        (v) => {
-          element.wavelength = v;
-        },
-        triggerRebuild,
-        Tandem.OPTIONAL,
-      ),
-    ],
-    refreshCallback: refresh,
-  };
 }
 
 export function buildDivergentBeamControls(element: DivergentBeam, triggerRebuild: () => void): EditControlsResult {
-  const controlStrings = StringManager.getInstance().getControlStrings();
-  const { control: heightControl, refresh: refreshHeight } = buildSegmentLengthControl(
-    element,
-    controlStrings.heightStringProperty,
-    triggerRebuild,
-    Tandem.OPTIONAL,
+  return toEditControlsResult(
+    buildBrightnessControl(element, triggerRebuild),
+    buildSegmentAngleControl(element, triggerRebuild),
+    buildEditControl({
+      element,
+      label: StringManager.getInstance().getControlStrings().divergenceStringProperty,
+      range: new Range(DIVERGENCE_MIN_DEG, DIVERGENCE_MAX_DEG),
+      delta: 1,
+      read: () => element.emisAngle,
+      write: (v) => {
+        element.emisAngle = v;
+      },
+      triggerRebuild,
+    }),
+    buildBeamHeightControl(element, triggerRebuild),
+    buildWavelengthControl(element, triggerRebuild),
   );
-  const { control: angleControl, refresh: refreshAngle } = buildSegmentAngleControl(
-    element,
-    controlStrings.angleStringProperty,
-    triggerRebuild,
-    Tandem.OPTIONAL,
-  );
-  const refresh = (): void => {
-    refreshHeight();
-    refreshAngle();
-  };
-  return {
-    controls: [
-      makeControl(
-        controlStrings.brightnessStringProperty,
-        element.brightness,
-        new Range(BRIGHTNESS_MIN, BRIGHTNESS_MAX),
-        BRIGHTNESS_CONTROL_DELTA,
-        (v) => {
-          element.brightness = v;
-        },
-        triggerRebuild,
-        Tandem.OPTIONAL,
-      ),
-      angleControl,
-      makeControl(
-        controlStrings.divergenceStringProperty,
-        element.emisAngle,
-        new Range(DIVERGENCE_MIN_DEG, DIVERGENCE_MAX_DEG),
-        1,
-        (v) => {
-          element.emisAngle = v;
-        },
-        triggerRebuild,
-        Tandem.OPTIONAL,
-      ),
-      heightControl,
-      makeWavelengthControl(
-        element.wavelength,
-        new Range(WAVELENGTH_MIN_NM, WAVELENGTH_MAX_NM),
-        (v) => {
-          element.wavelength = v;
-        },
-        triggerRebuild,
-        Tandem.OPTIONAL,
-      ),
-    ],
-    refreshCallback: refresh,
-  };
 }
 
 export function buildSingleRaySourceControls(element: SingleRaySource, triggerRebuild: () => void): EditControlsResult {
-  const controlStrings = StringManager.getInstance().getControlStrings();
-  const { control: angleControl, refresh: refreshAngle } = buildDirectionAngleAboutP1Control(
-    element,
-    controlStrings.angleStringProperty,
-    triggerRebuild,
-    Tandem.OPTIONAL,
+  return toEditControlsResult(
+    buildBrightnessControl(element, triggerRebuild),
+    buildDirectionAngleAboutP1Control(element, triggerRebuild),
+    buildWavelengthControl(element, triggerRebuild),
   );
-  return {
-    controls: [
-      makeControl(
-        controlStrings.brightnessStringProperty,
-        element.brightness,
-        new Range(BRIGHTNESS_MIN, BRIGHTNESS_MAX),
-        BRIGHTNESS_CONTROL_DELTA,
-        (v) => {
-          element.brightness = v;
-        },
-        triggerRebuild,
-        Tandem.OPTIONAL,
-      ),
-      angleControl,
-      makeWavelengthControl(
-        element.wavelength,
-        new Range(WAVELENGTH_MIN_NM, WAVELENGTH_MAX_NM),
-        (v) => {
-          element.wavelength = v;
-        },
-        triggerRebuild,
-        Tandem.OPTIONAL,
-      ),
-    ],
-    refreshCallback: refreshAngle,
-  };
 }
 
 export function buildContinuousSpectrumSourceControls(
   element: ContinuousSpectrumSource,
   triggerRebuild: () => void,
 ): EditControlsResult {
-  const controlStrings = StringManager.getInstance().getControlStrings();
-  const { control: angleControl, refresh: refreshAngle } = buildDirectionAngleAboutP1Control(
-    element,
-    controlStrings.angleStringProperty,
-    triggerRebuild,
-    Tandem.OPTIONAL,
+  return toEditControlsResult(
+    buildBrightnessControl(element, triggerRebuild),
+    buildDirectionAngleAboutP1Control(element, triggerRebuild),
   );
-  return {
-    controls: [
-      makeControl(
-        controlStrings.brightnessStringProperty,
-        element.brightness,
-        new Range(BRIGHTNESS_MIN, BRIGHTNESS_MAX),
-        BRIGHTNESS_CONTROL_DELTA,
-        (v) => {
-          element.brightness = v;
-        },
-        triggerRebuild,
-        Tandem.OPTIONAL,
-      ),
-      angleControl,
-    ],
-    refreshCallback: refreshAngle,
-  };
 }

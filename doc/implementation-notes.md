@@ -51,14 +51,20 @@ The only per-frame model work in `step(dt)` is `DetectorElement.stepAcquisition(
   `RayTracingCommonModel` passes `maximumLightRayDepth` into the scene. Keep both in range
   1 – 500.
 - **Preferences mirror scene Properties.** `OpticsLabPreferencesModel` initializes every
-  preference from `opticsLabQueryParameters.ts`; `RayTracingCommonView` syncs `snapToGrid`,
-  `gridSpacing` and `maxRayDepth` bidirectionally with the scene and pushes
-  `partialReflectionEnabled` and `lensRimBlocking` one way. The scene's own
+  preference from `opticsLabQueryParameters.ts`; `RayTracingCommonView` syncs `gridSpacing` and
+  `maxRayDepth` bidirectionally with the scene and pushes `snapToGrid`, `partialReflectionEnabled`
+  and `lensRimBlocking` one way. Snapping can then be changed per screen. Reset All leaves the
+  preferences alone and returns the screen's snapping to the preference. The scene's own
   `partialReflectionEnabledProperty` defaults to true, but the preference (default false) wins at
   startup.
 - **Segment cap.** `MAX_TOTAL_SEGMENTS` (50 000) stops a resonant cavity (two mirrors plus a
   splitter at high density) from flooding the BFS queue. The queue uses an index pointer, not
   `shift()`, to keep the loop linear.
+- **Touching glass.** `RayTracer` collects every surface within 1 µm of the nearest hit. When they are
+  all glass, one element refracts the ray with the product of the index ratios of all of them
+  (`BaseGlass.onRayIncident`), as ray-optics does; elements are ordered by scene index so that
+  neighbouring rays share a path key. Any other element at that point (a mirror on a prism face)
+  takes precedence over the glass. The fibre's core and cladding end faces rely on this.
 - **Image detection follows optical paths.** In images and observer modes, `RayTracer` compares
   adjacent rays (by `rayIndex`) only within one source and one optical path. `pathKey` is a hash
   of the elements each ray hit and the branch it took at every split, so a Fresnel reflection or a
@@ -83,9 +89,15 @@ The only per-frame model work in `step(dt)` is `DetectorElement.stepAcquisition(
 - **Grid as one `Path`.** The background grid is a single `Path` whose shape is rebuilt on spacing
   or bounds changes. scenery-phet's `GridNode` links to its transform Property and never unlinks,
   so replacing `GridNode`s leaked every old grid.
-- **Undo without leaks.** `CommandHistory` keeps up to 100 typed commands. Drag and edit history
-  hold `WeakRef`s to views (`ViewHelpers.ts`) instead of strong `view.rebuild()` callbacks, and
-  view rebuilds call `disposeSubtree`, so a deleted element's view can be collected.
+- **Undo acts on the model.** `CommandHistory` keeps up to 100 commands. Every drag and edit-panel
+  interaction records the element's whole state before and after (`BaseElement.captureState()`, through
+  `createDragHistoryHooks` in `ViewHelpers.ts`), so one interaction is one undo step. Commands never
+  refer to views: deleting an element destroys its view and undoing the delete makes a new one.
+  `historyAppliedEmitter` fires after each undo or redo, and `RayTracingCommonView` then rebuilds
+  whatever views exist, which also refreshes the edit panel and invalidates the trace.
+- **Edit sliders show accepted values.** `buildEditControl` (`EditControlHelpers.ts`) builds every
+  slider in the edit panel. Its `limit` maps a requested value to one the element accepts, so a radius
+  stops at half the aperture and a focal length skips zero, by pointer and by keyboard.
 - `SceneSVGExporter.ts` backs the view's "download SVG" button. The app icon is generated
   separately by `scripts/opticsToSVG.ts` (the `preicons` hook of `npm run icons`).
 - `OpticsLabNamespace.register()` exposes model and view classes on the console for debugging.
@@ -109,18 +121,24 @@ combo box announces the loaded preset.
 - `tests/review-regressions.test.ts` — ideal-lens sign, typed deserialization, arc bounds, source
   ids.
 - `tests/image-detection.test.ts` — image markers with partial reflection, no marker on the source,
-  plane-mirror and ideal-lens image positions.
+  plane-mirror, ideal-lens and parabolic-mirror image positions.
+- `tests/touching-glass.test.ts` — slabs in contact, thin gaps, mirror on glass, fibre acceptance,
+  n = 1 as air.
+- `tests/undo-redo.test.ts` — undo across delete and restore on a full screen view, screen reset.
+- `tests/preset-scenes.test.ts` — the microscope forms the images it should.
 - `tests/common/model/optics/curved-geometry.test.ts` — curved-element intersections.
 - `tests/duplicate-element.test.ts`, `tests/drag-interactions.test.ts` — scene/serialization
   invariants, drag constraints and undo.
 - `tests/detector-acquisition.test.ts` — acquisition cancels when the scene changes.
 - `tests/screen-summary.test.ts`, `tests/common/view/glass-edit-controls.test.ts` — screen summary
   and glass edit controls.
+- `tests/common/view/edit-controls.test.ts` — every slider: one undo step, a full sweep, and a value
+  that matches the element.
 - `tests/memory-leak.test.ts` — factory-built element views, `DetectorView` /
   `DetectorChartPanel`, `RayPropagationView`, and undo history after view disposal.
 
-Outside `npm test`: `npm run test:browser` (Playwright, `tests/browser/keyboard-drag.spec.ts` and
-`tests/browser/keyboard-shortcuts.spec.ts`), `npm run test:soak` (`tests/soak/headless.soak.ts`,
+Outside `npm test`: `npm run test:browser` (Playwright, `tests/browser/keyboard-build.spec.ts`,
+`keyboard-drag.spec.ts` and `keyboard-shortcuts.spec.ts`), `npm run test:soak` (`tests/soak/headless.soak.ts`,
 `tests/soak/browser.spec.ts`) and the fuzz smoke `tests/fuzz/fuzz.spec.ts`.
 
 ## Known gaps

@@ -40,7 +40,7 @@ export class LineBlockerView extends BaseOpticalElementView {
     tandem: Tandem,
     viewOptions?: ViewOptionsModel,
   ) {
-    super();
+    super(blocker);
     this.blocker = blocker;
     this.modelViewTransform = modelViewTransform;
     const handlesVisibleProperty = viewOptions?.handlesVisibleProperty ?? new BooleanProperty(true);
@@ -67,6 +67,7 @@ export class LineBlockerView extends BaseOpticalElementView {
       modelViewTransform,
       tandem.createTandem("handle1DragListener"),
       handlesVisibleProperty,
+      "firstEnd",
     );
     this.handle2 = makeEndpointHandle(
       () => blocker.p2,
@@ -77,6 +78,7 @@ export class LineBlockerView extends BaseOpticalElementView {
       modelViewTransform,
       tandem.createTandem("handle2DragListener"),
       handlesVisibleProperty,
+      "secondEnd",
     );
 
     this.addChild(this.backPath);
@@ -121,7 +123,6 @@ export class LineBlockerView extends BaseOpticalElementView {
     this.bodyHitPath.shape = buildLineHitShape(vx1, vy1, vx2, vy2);
     this.handle1.syncToModel();
     this.handle2.syncToModel();
-    this.rebuildEmitter.emit();
   }
 }
 

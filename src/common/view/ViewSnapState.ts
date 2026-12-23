@@ -5,8 +5,9 @@
  * listeners. Centralises what was previously module-level mutable globals
  * in ViewHelpers.ts, making the dependency explicit and the singleton mockable.
  *
- * Lifecycle: RayTracingCommonView calls setSnapToGrid() and setGridSpacingM() once
- * during construction; ViewHelpers reads from the singleton during drag events.
+ * Lifecycle: each RayTracingCommonView calls setSnapToGrid() with its own scene's
+ * Property when it becomes visible, and setGridSpacingM() when the shared grid spacing
+ * changes; ViewHelpers reads from the singleton during drag events.
  */
 
 import type { TReadOnlyProperty } from "scenerystack/axon";

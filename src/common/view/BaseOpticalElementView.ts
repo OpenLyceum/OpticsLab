@@ -21,10 +21,12 @@
 import { Emitter, type TReadOnlyProperty } from "scenerystack/axon";
 import { Bounds2 } from "scenerystack/dot";
 import { Node, Rectangle, type RichDragListener } from "scenerystack/scenery";
+import { StringManager } from "../../i18n/StringManager.js";
 import OpticsLabColors from "../../OpticsLabColors.js";
 import { SELECTION_PAD_PX } from "../../OpticsLabConstants.js";
 
 import OpticsLabNamespace from "../../OpticsLabNamespace.js";
+import type { BaseElement } from "../model/optics/BaseElement.js";
 import { unlinkHandleVisibility } from "./ViewHelpers.js";
 
 export abstract class BaseOpticalElementView extends Node {
@@ -37,8 +39,23 @@ export abstract class BaseOpticalElementView extends Node {
   /** Unlinks tracked attribute listeners on dispose. */
   private readonly _unlinkAttributes: Array<() => void> = [];
 
-  protected constructor() {
+  /** The model element shown by this view. */
+  public readonly element: BaseElement;
+
+  /** Localized name of the element type, used in the accessible names of the element's parts. */
+  public readonly elementNameProperty: TReadOnlyProperty<string>;
+
+  /** The focusable node that drags the whole element. */
+  private bodyNode: Node | null = null;
+
+  protected constructor(element: BaseElement) {
     super();
+    this.element = element;
+    const strings = StringManager.getInstance();
+    this.elementNameProperty =
+      strings.getElementTypeNameStrings().get(element.type) ??
+      strings.getCommonA11yStrings().selectedElementStringProperty;
+    this.accessibleName = this.elementNameProperty;
     // Wrap children in a labelled container element so screen readers can
     // identify each optical element by name and navigate between them.
     this.tagName = "div";
@@ -60,6 +77,15 @@ export abstract class BaseOpticalElementView extends Node {
         this._refreshSelectionFrame();
       }
     });
+  }
+
+  public setBodyNode(node: Node): void {
+    this.bodyNode = node;
+  }
+
+  /** Move keyboard focus to the element, ready to be moved with the arrow keys. */
+  public focusBody(): void {
+    this.bodyNode?.focus();
   }
 
   /** Show or hide the selection highlight rectangle around this element. */
@@ -139,6 +165,7 @@ export abstract class BaseOpticalElementView extends Node {
       return;
     }
     this._doRebuild();
+    this.rebuildEmitter.emit();
   }
 
   /** Subclass implementation of rebuild(). Called only when not disposed. */

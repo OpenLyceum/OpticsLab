@@ -17,7 +17,6 @@ import { Shape } from "scenerystack/kite";
 import type { ModelViewTransform2 } from "scenerystack/phetcommon";
 import { Circle, Path, RichDragListener } from "scenerystack/scenery";
 import { Tandem } from "scenerystack/tandem";
-import { StringManager } from "../../../i18n/StringManager.js";
 import OpticsLabColors from "../../../OpticsLabColors.js";
 import {
   HANDLE_LINE_WIDTH,
@@ -34,7 +33,7 @@ import {
 import OpticsLabNamespace from "../../../OpticsLabNamespace.js";
 import type { GlassPathPoint } from "../../model/glass/Glass.js";
 import type { SphericalLens } from "../../model/glass/SphericalLens.js";
-import { buildDiamondShape, createDragHistoryHooks, createHandle } from "../ViewHelpers.js";
+import { buildDiamondShape, createDragHistoryHooks, createHandle, nameHandle } from "../ViewHelpers.js";
 import type { ViewOptionsModel } from "../ViewOptionsModel.js";
 import { GlassView } from "./GlassView.js";
 
@@ -99,9 +98,13 @@ export class SphericalLensView extends GlassView {
     this.widthCornerIndices = [CORNER_TOP_LEFT, CORNER_TOP_RIGHT, CORNER_BOTTOM_RIGHT, CORNER_BOTTOM_LEFT].filter(
       (i) => i !== ROTATION_CORNER,
     );
-    this.widthHandles = this.widthCornerIndices.map((ci) => {
+    this.widthHandles = this.widthCornerIndices.map((ci, index) => {
       const pos = corners[ci] ?? { x: 0, y: 0 };
-      const handle = createHandle(pos, modelViewTransform, this.handlesVisibleProperty);
+      const handle = createHandle(pos, modelViewTransform, this.handlesVisibleProperty, {
+        view: this,
+        purpose: "sizeCornerPattern",
+        number: index + 1,
+      });
       this.addChild(handle);
       // Top corners (near p1) drag in -da direction to increase height;
       // bottom corners (near p2) drag in +da direction.
@@ -124,8 +127,8 @@ export class SphericalLensView extends GlassView {
       tagName: "div",
       focusable: true,
       focusHighlight: Shape.circle(0, 0, ROTATION_HANDLE_RADIUS + 5),
-      accessibleName: StringManager.getInstance().getCommonA11yStrings().rotateElementStringProperty,
     });
+    nameHandle(this.rotationHandle, { view: this, purpose: "rotation" });
     this.addChild(this.rotationHandle);
 
     this.rotationIndicator = new Path(null, {
@@ -152,8 +155,8 @@ export class SphericalLensView extends GlassView {
       tagName: "div",
       focusable: true,
       focusHighlight: Shape.circle(0, 0, HANDLE_RADIUS + 5),
-      accessibleName: StringManager.getInstance().getCommonA11yStrings().secondSurfaceCurvatureStringProperty,
     });
+    nameHandle(this.curvatureHandleR2, { view: this, purpose: "secondSurfaceCurvature" });
     this.addChild(this.curvatureHandleR2);
     this.trackLinkAttribute(this.handlesVisibleProperty, this.curvatureHandleR2, "visible");
     this.attachCurvatureDrag(this.curvatureHandleR2, "r2");
@@ -168,8 +171,8 @@ export class SphericalLensView extends GlassView {
       tagName: "div",
       focusable: true,
       focusHighlight: Shape.circle(0, 0, HANDLE_RADIUS + 5),
-      accessibleName: StringManager.getInstance().getCommonA11yStrings().firstSurfaceCurvatureStringProperty,
     });
+    nameHandle(this.curvatureHandleR1, { view: this, purpose: "firstSurfaceCurvature" });
     this.addChild(this.curvatureHandleR1);
     this.trackLinkAttribute(this.handlesVisibleProperty, this.curvatureHandleR1, "visible");
     this.attachCurvatureDrag(this.curvatureHandleR1, "r1");
@@ -215,40 +218,6 @@ export class SphericalLensView extends GlassView {
   // Drag wiring
   // ═══════════════════════════════════════════════════════════════════════════
 
-  /** Flatten the lens geometry (6 path points + p1/p2) into a snapshot for undo. */
-  private captureLensState(): number[] {
-    const values: number[] = [];
-    for (const p of this.lens.path) {
-      values.push(p.x, p.y);
-    }
-    values.push(this.lens.p1.x, this.lens.p1.y, this.lens.p2.x, this.lens.p2.y);
-    return values;
-  }
-
-  /** Restore a snapshot produced by captureLensState() and refresh the view. */
-  private restoreLensState(values: number[]): void {
-    const path = this.lens.path;
-    for (let i = 0; i < path.length; i++) {
-      const p = path[i];
-      const x = values[2 * i];
-      const y = values[2 * i + 1];
-      if (p && x !== undefined && y !== undefined) {
-        p.x = x;
-        p.y = y;
-      }
-    }
-    const o = path.length * 2;
-    const p1x = values[o];
-    const p1y = values[o + 1];
-    const p2x = values[o + 2];
-    const p2y = values[o + 3];
-    if (p1x !== undefined && p1y !== undefined && p2x !== undefined && p2y !== undefined) {
-      this.lens.p1 = { x: p1x, y: p1y };
-      this.lens.p2 = { x: p2x, y: p2y };
-    }
-    this.rebuild();
-  }
-
   /**
    * Attach a 2-axis drag to a corner handle:
    *   • Aperture-axis component → resizes height (p1↔p2 distance), keeping the
@@ -261,12 +230,7 @@ export class SphericalLensView extends GlassView {
    *             determines sign of the d change for horizontal drag).
    */
   private attachHeightDrag(handle: Circle, side: "p1" | "p2", optSide: "left" | "right"): void {
-    const historyHooks = createDragHistoryHooks(
-      "Resize lens",
-      this,
-      (view) => view.captureLensState(),
-      (view, values) => view.restoreLensState(values),
-    );
+    const historyHooks = createDragHistoryHooks("Resize lens", this.lens);
     const drag = new RichDragListener({
       tandem: this.glassTandem.createTandem(`heightDragListener${side}${optSide}`),
       transform: this.modelViewTransform,
@@ -330,12 +294,7 @@ export class SphericalLensView extends GlassView {
 
   /** Attach rotation drag to the rotation handle. */
   private attachRotationDrag(): void {
-    const historyHooks = createDragHistoryHooks(
-      "Rotate lens",
-      this,
-      (view) => view.captureLensState(),
-      (view, values) => view.restoreLensState(values),
-    );
+    const historyHooks = createDragHistoryHooks("Rotate lens", this.lens);
     const drag = new RichDragListener({
       tandem: this.glassTandem.createTandem("rotationDragListener"),
       transform: this.modelViewTransform,
@@ -395,12 +354,7 @@ export class SphericalLensView extends GlassView {
    * `surface` selects which control point to move: "r1" (left, path[5]) or "r2" (right, path[2]).
    */
   private attachCurvatureDrag(handle: Circle, surface: "r1" | "r2"): void {
-    const historyHooks = createDragHistoryHooks(
-      "Adjust lens curvature",
-      this,
-      (view) => view.captureLensState(),
-      (view, values) => view.restoreLensState(values),
-    );
+    const historyHooks = createDragHistoryHooks("Adjust lens curvature", this.lens);
     const drag = new RichDragListener({
       tandem: this.glassTandem.createTandem(`curvatureDragListener${surface}`),
       transform: this.modelViewTransform,
@@ -566,8 +520,6 @@ export class SphericalLensView extends GlassView {
       this.curvatureHandleR1.x = this.modelViewTransform.modelToViewX(v5.x);
       this.curvatureHandleR1.y = this.modelViewTransform.modelToViewY(v5.y);
     }
-
-    this.rebuildEmitter.emit();
   }
 
   // ═══════════════════════════════════════════════════════════════════════════

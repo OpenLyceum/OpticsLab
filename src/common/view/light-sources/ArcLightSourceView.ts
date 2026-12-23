@@ -31,8 +31,7 @@ import {
 import OpticsLabNamespace from "../../../OpticsLabNamespace.js";
 import type { ArcLightSource } from "../../model/light-sources/ArcLightSource.js";
 import { BaseOpticalElementView } from "../BaseOpticalElementView.js";
-import { sceneHistoryRegistry } from "../SceneHistoryRegistry.js";
-import { attachTranslationDrag, createHandle } from "../ViewHelpers.js";
+import { attachTranslationDrag, createDragHistoryHooks, createHandle } from "../ViewHelpers.js";
 import type { ViewOptionsModel } from "../ViewOptionsModel.js";
 
 // ── Helper: build an arc (polyline) by sampling in model space ───────────────
@@ -65,14 +64,12 @@ function attachCircleDrag(
   tandem: Tandem,
 ): void {
   handle.cursor = "pointer";
-  const viewRef = new WeakRef(view);
-  let beforeAngle = 0;
+  const historyHooks = createDragHistoryHooks("Rotate arc source handle", source);
   const drag = new RichDragListener({
     tandem: tandem,
     transform: modelViewTransform,
-    start: () => {
-      beforeAngle = getHandleAngle();
-    },
+    start: historyHooks.start,
+    end: historyHooks.end,
     drag: (_event, listener) => {
       const { x: dx, y: dy } = listener.modelDelta; // model metres
       const a = getHandleAngle();
@@ -81,28 +78,6 @@ function attachCircleDrag(
       const newAngle = Math.atan2(hy - source.position.y, hx - source.position.x);
       onAngleChange(newAngle);
       view.rebuild();
-    },
-    end: () => {
-      const history = sceneHistoryRegistry.history;
-      if (!history) {
-        return;
-      }
-      const after = getHandleAngle();
-      if (beforeAngle === after) {
-        return;
-      }
-      const before = beforeAngle;
-      history.execute({
-        description: "Rotate arc source handle",
-        execute: () => {
-          onAngleChange(after);
-          viewRef.deref()?.rebuild();
-        },
-        undo: () => {
-          onAngleChange(before);
-          viewRef.deref()?.rebuild();
-        },
-      });
     },
   } as RichDragListenerOptions);
   handle.addInputListener(drag);
@@ -130,7 +105,7 @@ export class ArcLightSourceView extends BaseOpticalElementView {
     tandem: Tandem,
     viewOptions: ViewOptionsModel,
   ) {
-    super();
+    super(source);
     this.source = source;
     this.modelViewTransform = modelViewTransform;
 
@@ -159,8 +134,14 @@ export class ArcLightSourceView extends BaseOpticalElementView {
       cursor: "grab",
     });
 
-    this.dirHandle = createHandle(this.dirHandlePos(), modelViewTransform, viewOptions.handlesVisibleProperty);
-    this.spreadHandle = createHandle(this.spreadHandlePos(), modelViewTransform, viewOptions.handlesVisibleProperty);
+    this.dirHandle = createHandle(this.dirHandlePos(), modelViewTransform, viewOptions.handlesVisibleProperty, {
+      view: this,
+      purpose: "direction",
+    });
+    this.spreadHandle = createHandle(this.spreadHandlePos(), modelViewTransform, viewOptions.handlesVisibleProperty, {
+      view: this,
+      purpose: "spread",
+    });
 
     this.addChild(this.sectorPath);
     this.addChild(this.rimPath);
@@ -311,7 +292,6 @@ export class ArcLightSourceView extends BaseOpticalElementView {
     const sp = this.spreadHandlePos();
     this.spreadHandle.x = modelViewTransform.modelToViewX(sp.x);
     this.spreadHandle.y = modelViewTransform.modelToViewY(sp.y);
-    this.rebuildEmitter.emit();
   }
 }
 

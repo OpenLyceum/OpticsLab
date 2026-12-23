@@ -89,6 +89,7 @@ export class ToolsPanel extends Node {
   public readonly protractorVisibleProperty: BooleanProperty;
 
   private readonly viewOptions: ViewOptionsModel;
+  private readonly initialProtractorCenter: Vector2;
 
   /**
    * Whether "Extended Rays" mode is active.  Changing this property updates
@@ -151,7 +152,8 @@ export class ToolsPanel extends Node {
       scale: PROTRACTOR_SCALE,
       cursor: "pointer",
     });
-    protractorNode.center = modelViewTransform.modelToViewPosition(new Vector2(0, 1));
+    this.initialProtractorCenter = modelViewTransform.modelToViewPosition(new Vector2(0, 1));
+    protractorNode.center = this.initialProtractorCenter;
     protractorVisibleProperty.linkAttribute(protractorNode, "visible");
     protractorNode.visible = false;
     protractorNode.addInputListener(
@@ -353,5 +355,6 @@ export class ToolsPanel extends Node {
     this.measuringTapeNode.basePositionProperty.reset();
     this.measuringTapeNode.tipPositionProperty.reset();
     this.protractorNode.angleProperty.reset();
+    this.protractorNode.center = this.initialProtractorCenter;
   }
 }

@@ -30,7 +30,7 @@ test("Presets names edit sliders and supports deselect, delete, undo and redo", 
   await page.goto("/?ea&homeScreen=false&initialScreen=3");
   await page.getByRole("button", { name: "Choose a Preset Empty Lab" }).press("Enter");
   await page.getByRole("option", { name: "Convex Lens Focus" }).dispatchEvent("click");
-  const bodies = page.getByText("Move element", { exact: true });
+  const bodies = page.getByText(/^Move (Beam|Spherical Lens)$/);
   await bodies.first().focus();
   const heading = page.getByRole("heading", { name: "Element Properties" });
   await expect(heading).toBeVisible();

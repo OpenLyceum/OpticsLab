@@ -38,9 +38,9 @@
     "legLength": "Leg (m)",
     "size": "Size (m)",
     "length": "Length (m)",
-    "refractiveIndex": "Ref. Index",
-    "claddingRefractiveIndex": "Cladding n",
-    "coreRefractiveIndex": "Core n",
+    "refractiveIndex": "Index (589 nm)",
+    "claddingRefractiveIndex": "Cladding n (589 nm)",
+    "coreRefractiveIndex": "Core n (589 nm)",
     "coreFraction": "Core fraction",
     "focalLength": "Focal Length (m)",
     "radiusOfCurvature": "Radius of Curvature (m)",
@@ -185,36 +185,33 @@
       "screenSummary": {
         "playArea": "The play area is an optical bench where light rays travel through optical elements such as lenses, mirrors, beam splitters, gratings, and detectors. Rays trace their paths as the scene changes.",
         "controlArea": "The controls add optical elements from a component carousel, edit the selected element's parameters, use measuring tools, and download or reset the scene. A Reset All button returns the simulation to its starting state.",
-        "interactionHint": "Add optical elements from the carousel and arrange them on the bench to trace light rays through your setup."
+        "interactionHint": "Tab to the component carousel and press Enter on a component to add it, or drag it onto the bench. Then arrange the elements to trace light rays through your setup."
       }
     },
     "lab": {
       "screenSummary": {
         "playArea": "The play area is an optical bench where light rays travel through optical elements such as lenses, mirrors, beam splitters, gratings, and detectors. Rays trace their paths as the scene changes.",
         "controlArea": "The controls add optical elements from a component carousel, edit the selected element's parameters, use measuring tools, and download or reset the scene. A Reset All button returns the simulation to its starting state.",
-        "interactionHint": "Add optical elements from the carousel and arrange them on the bench to trace light rays through your setup."
+        "interactionHint": "Tab to the component carousel and press Enter on a component to add it, or drag it onto the bench. Then arrange the elements to trace light rays through your setup."
       }
     },
     "presets": {
       "screenSummary": {
         "playArea": "The play area is an optical bench where light rays travel through optical elements such as lenses, mirrors, beam splitters, gratings, and detectors. Rays trace their paths as the scene changes.",
         "controlArea": "The controls add optical elements from a component carousel, edit the selected element's parameters, use measuring tools, and download or reset the scene. A Reset All button returns the simulation to its starting state.",
-        "interactionHint": "Add optical elements from the carousel and arrange them on the bench to trace light rays through your setup."
+        "interactionHint": "Tab to the component carousel and press Enter on a component to add it, or drag it onto the bench. Then arrange the elements to trace light rays through your setup."
       }
     },
     "diffraction": {
       "screenSummary": {
         "playArea": "The play area is an optical bench where light rays travel through optical elements such as lenses, mirrors, beam splitters, gratings, and detectors. Rays trace their paths as the scene changes.",
         "controlArea": "The controls add optical elements from a component carousel, edit the selected element's parameters, use measuring tools, and download or reset the scene. A Reset All button returns the simulation to its starting state.",
-        "interactionHint": "Add optical elements from the carousel and arrange them on the bench to trace light rays through your setup."
+        "interactionHint": "Tab to the component carousel and press Enter on a component to add it, or drag it onto the bench. Then arrange the elements to trace light rays through your setup."
       }
     },
     "common": {
       "acquireDetector": "Acquire detector reading",
       "elementProperties": "Element Properties",
-      "rotateElement": "Rotate element",
-      "firstSurfaceCurvature": "Adjust first surface curvature",
-      "secondSurfaceCurvature": "Adjust second surface curvature",
       "observerRadius": "Adjust observer radius",
       "moveDetectorChart": "Move detector chart",
       "wavelength": "Wavelength (nm)",
@@ -222,11 +219,31 @@
       "closeEditPanel": "Close edit panel",
       "deleteElement": "Delete selected element",
       "closeInfoDialog": "Close help dialog",
-      "carouselPage": "Browse components",
+      "previousComponents": "Previous components",
+      "nextComponents": "Next components",
+      "addComponentPattern": "Add {{name}}",
+      "addComponentHelp": "Adds the component at the centre of the bench.",
       "resetAll": "Reset All",
-      "dragHandle": "Drag handle",
+      "handlePattern": "{{name}}: {{purpose}}",
+      "handles": {
+        "firstEnd": "first end",
+        "secondEnd": "second end",
+        "firstOpeningEdge": "first edge of the opening",
+        "secondOpeningEdge": "second edge of the opening",
+        "curvature": "curvature",
+        "firstSurfaceCurvature": "first surface curvature",
+        "secondSurfaceCurvature": "second surface curvature",
+        "direction": "direction",
+        "spread": "angular spread",
+        "center": "centre",
+        "radius": "radius",
+        "rotation": "rotation",
+        "sizeCornerPattern": "size, corner {{number}}",
+        "cornerPattern": "corner {{number}}",
+        "controlPointPattern": "control point {{number}}"
+      },
       "dragHandleHelp": "Press arrow keys to adjust.",
-      "dragBody": "Move element",
+      "moveElementPattern": "Move {{name}}",
       "dragBodyHelp": "Press arrow keys to move.",
       "observerHelp": "Press arrow keys to move the observer.",
       "currentDetailsPattern": "Optical elements on the bench: {{count}}. {{selection}}",

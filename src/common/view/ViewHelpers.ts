@@ -16,10 +16,10 @@
  * that `listener.modelDelta` is already in model units.
  */
 
-import type { TReadOnlyProperty } from "scenerystack/axon";
+import { DerivedProperty, PatternStringProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { roundSymmetric } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
-import type { ModelViewTransform2 } from "scenerystack/phetcommon";
+import { type ModelViewTransform2, StringUtils } from "scenerystack/phetcommon";
 import { Circle, InteractiveHighlighting, type Node, Path, RichDragListener } from "scenerystack/scenery";
 import type { Tandem } from "scenerystack/tandem";
 import { StringManager } from "../../i18n/StringManager.js";
@@ -33,6 +33,7 @@ import {
   TRACK_SNAP_DISTANCE_M,
 } from "../../OpticsLabConstants.js";
 import OpticsLabNamespace from "../../OpticsLabNamespace.js";
+import { type BaseElement, type ElementSnapshot, snapshotsEqual } from "../model/optics/BaseElement.js";
 import type { Point } from "../model/optics/Geometry.js";
 import {
   dot,
@@ -46,18 +47,49 @@ import { sceneHistoryRegistry } from "./SceneHistoryRegistry.js";
 import { trackRegistry } from "./TrackRegistry.js";
 import { viewSnapState } from "./ViewSnapState.js";
 
-/**
- * A view that can refresh its geometry after a model change. Undo/redo history
- * must not strongly retain these — pointer-fuzz deletes elements while drag
- * commands still sit on the undo stack, and a strong `() => view.rebuild()`
- * closure kept every disposed view (and its node tree) alive up to MAX_HISTORY_SIZE.
- */
-export type RebuildableView = { rebuild(): void };
+/** What the drag helpers need from an element's view. Implemented by BaseOpticalElementView. */
+export type DraggableElementView = {
+  /** The model element, whose state is recorded for undo. */
+  readonly element: BaseElement;
+  rebuild(): void;
+  /** Localized name of the element type, used in the accessible names of its parts. */
+  readonly elementNameProperty: TReadOnlyProperty<string>;
+  /** Called with the node that drags the whole element, so that the view can move focus to it. */
+  setBodyNode(node: Node): void;
+};
 
-/** History-safe rebuild: only calls rebuild while the view is still reachable. */
-function historySafeRebuild(view: RebuildableView): () => void {
-  const viewRef = new WeakRef(view);
-  return () => viewRef.deref()?.rebuild();
+/** What a handle adjusts; keys of the `a11y.common.handles` strings. */
+type HandlePurpose =
+  | "firstEnd"
+  | "secondEnd"
+  | "firstOpeningEdge"
+  | "secondOpeningEdge"
+  | "curvature"
+  | "firstSurfaceCurvature"
+  | "secondSurfaceCurvature"
+  | "direction"
+  | "spread"
+  | "center"
+  | "radius"
+  | "rotation"
+  | "sizeCornerPattern"
+  | "cornerPattern"
+  | "controlPointPattern";
+
+/** Identifies one handle of an element. `number` fills the numbered purposes ("corner 2"). */
+export type HandleName = { view: DraggableElementView; purpose: HandlePurpose; number?: number };
+
+/** Name a handle after its element and what it adjusts, e.g. "Beam: first end". */
+export function nameHandle(handle: Node, { view, purpose, number = 1 }: HandleName): void {
+  const a11y = StringManager.getInstance().getCommonA11yStrings();
+  const nameProperty = new DerivedProperty(
+    [a11y.handlePatternStringProperty, view.elementNameProperty, a11y.handles[`${purpose}StringProperty`]],
+    (pattern, name, purposeText) =>
+      StringUtils.fillIn(pattern, { name, purpose: StringUtils.fillIn(purposeText, { number }) }),
+  );
+  handle.accessibleName = nameProperty;
+  handle.accessibleHelpText = a11y.dragHandleHelpStringProperty;
+  handle.disposeEmitter.addListener(() => nameProperty.dispose());
 }
 
 /**
@@ -131,8 +163,8 @@ export function createHandle(
   p: Point,
   modelViewTransform: ModelViewTransform2,
   handlesVisibleProperty: TReadOnlyProperty<boolean>,
+  handleName: HandleName,
 ): Circle {
-  const a11y = StringManager.getInstance().getCommonA11yStrings();
   const handle = new (InteractiveHighlighting(Circle))(HANDLE_RADIUS, {
     x: modelViewTransform.modelToViewX(p.x),
     y: modelViewTransform.modelToViewY(p.y),
@@ -143,9 +175,8 @@ export function createHandle(
     tagName: "div",
     focusable: true,
     focusHighlight: Shape.circle(0, 0, HANDLE_RADIUS + 5),
-    accessibleName: a11y.dragHandleStringProperty,
-    accessibleHelpText: a11y.dragHandleHelpStringProperty,
   });
+  nameHandle(handle, handleName);
   const visibilityListener = (visible: boolean) => {
     handle.visible = visible;
   };
@@ -166,12 +197,18 @@ export function createHandle(
 export function makeEndpointHandle(
   getPoint: () => Point,
   setPoint: (p: Point) => void,
-  view: RebuildableView,
+  view: DraggableElementView,
   modelViewTransform: ModelViewTransform2,
   tandem: Tandem,
   handlesVisibleProperty: TReadOnlyProperty<boolean>,
+  purpose: HandlePurpose,
+  number?: number,
 ): DragHandle {
-  const handle = createHandle(getPoint(), modelViewTransform, handlesVisibleProperty);
+  const handle = createHandle(getPoint(), modelViewTransform, handlesVisibleProperty, {
+    view,
+    purpose,
+    ...(number !== undefined && { number }),
+  });
   attachEndpointDrag(handle, getPoint, setPoint, view, modelViewTransform, tandem);
   return Object.assign(handle, {
     syncToModel(): void {
@@ -190,22 +227,20 @@ export function makeEndpointHandle(
  * Passing `transform: modelViewTransform` makes `listener.modelDelta` return deltas in model
  * units (metres) so the setter receives metres-based coordinates directly.
  */
-export function attachEndpointDrag(
+function attachEndpointDrag(
   handle: Circle,
   getPoint: () => Point,
   setPoint: (p: Point) => void,
-  view: RebuildableView,
+  view: DraggableElementView,
   modelViewTransform: ModelViewTransform2,
   tandem: Tandem,
 ): void {
-  const rebuildFromHistory = historySafeRebuild(view);
-  let beforePoint: Point = { x: 0, y: 0 };
+  const history = createDragHistoryHooks("Move endpoint", view.element);
   const drag = new RichDragListener({
     tandem: tandem,
     transform: modelViewTransform,
-    start: () => {
-      beforePoint = { ...getPoint() };
-    },
+    start: history.start,
+    end: history.end,
     drag: (_event, listener) => {
       const { x: dx, y: dy } = listener.modelDelta;
       const p = getPoint();
@@ -214,88 +249,48 @@ export function attachEndpointDrag(
       handle.y = modelViewTransform.modelToViewY(getPoint().y);
       view.rebuild();
     },
-    end: () => {
-      const history = sceneHistoryRegistry.history;
-      if (!history) {
-        return;
-      }
-      const after = { ...getPoint() };
-      if (beforePoint.x === after.x && beforePoint.y === after.y) {
-        return;
-      }
-      const before = beforePoint;
-      history.execute({
-        description: "Move endpoint",
-        execute: () => {
-          setPoint(after);
-          rebuildFromHistory();
-        },
-        undo: () => {
-          setPoint(before);
-          rebuildFromHistory();
-        },
-      });
-    },
   });
   handle.addInputListener(drag);
   handle.disposeEmitter.addListener(() => drag.dispose());
 }
 
 /**
- * Creates start/end callbacks that record a custom geometry drag as a single
- * undoable command, for RichDragListeners whose drag logic is too specialized
- * for attachEndpointDrag/attachTranslationDrag (e.g. lens curvature, prism
- * scale/rotation).
+ * Creates start/end callbacks that record one interaction as a single undoable command, by comparing
+ * the element's whole state before and after. Used by the edit-panel sliders and by drags too
+ * specialized for attachEndpointDrag/attachTranslationDrag (e.g. lens curvature, prism rotation).
  *
- * `capture` flattens the mutated state into a number array; `restore` applies
- * such a snapshot back to the model and refreshes the view. The command is
- * push()ed (not execute()d) because the drag has already applied the final
- * state when `end` fires.
+ * The command is push()ed (not execute()d) because the interaction has already applied the final
+ * state when `end` fires. It refers to the model element only: undoing a deletion gives the same
+ * element a new view, and the screen rebuilds whatever views exist after each undo or redo.
  *
  * Usage:
- *   const hooks = createDragHistoryHooks("Resize prism", view, () => view.capture(), (v, values) => v.restore(values));
+ *   const hooks = createDragHistoryHooks("Resize prism", prism);
  *   new RichDragListener({ start: hooks.start, drag: ..., end: hooks.end });
  */
-export function createDragHistoryHooks<T extends object>(
+export function createDragHistoryHooks(
   description: string,
-  owner: T,
-  capture: (owner: T) => number[],
-  restore: (owner: T, values: number[]) => void,
+  element: BaseElement,
 ): { start: () => void; end: () => void } {
-  const ownerRef = new WeakRef(owner);
-  let before: number[] = [];
+  let before: ElementSnapshot | null = null;
   return {
     start: () => {
-      const live = ownerRef.deref();
-      if (live) {
-        before = capture(live);
-      }
+      before = element.captureState();
     },
     end: () => {
       const history = sceneHistoryRegistry.history;
-      const live = ownerRef.deref();
-      if (!(history && live)) {
+      const stateBefore = before;
+      before = null;
+      if (!(history && stateBefore)) {
         return;
       }
-      const after = capture(live);
-      if (before.length === after.length && before.every((v, i) => v === after[i])) {
+      const stateAfter = element.captureState();
+      if (snapshotsEqual(stateBefore, stateAfter)) {
         return;
       }
-      const b = before;
       history.push({
         description,
-        execute: () => {
-          const stillLive = ownerRef.deref();
-          if (stillLive) {
-            restore(stillLive, after);
-          }
-        },
-        undo: () => {
-          const stillLive = ownerRef.deref();
-          if (stillLive) {
-            restore(stillLive, b);
-          }
-        },
+        execute: () => element.restoreState(stateAfter),
+        undo: () => element.restoreState(stateBefore),
       });
     },
   };
@@ -366,18 +361,16 @@ export function attachCurvatureHandleDrag(
   getP2: () => Point,
   getP3: () => Point,
   setP3: (p: Point) => void,
-  view: RebuildableView,
+  view: DraggableElementView,
   modelViewTransform: ModelViewTransform2,
   tandem: Tandem,
 ): void {
-  const rebuildFromHistory = historySafeRebuild(view);
-  let beforeP3: Point = { x: 0, y: 0 };
+  const history = createDragHistoryHooks("Adjust curvature", view.element);
   const drag = new RichDragListener({
     tandem: tandem,
     transform: modelViewTransform,
-    start: () => {
-      beforeP3 = { ...getP3() };
-    },
+    start: history.start,
+    end: history.end,
     drag: (_event, listener) => {
       const { x: dx, y: dy } = listener.modelDelta;
       const p3 = getP3();
@@ -389,28 +382,6 @@ export function attachCurvatureHandleDrag(
       handle.x = modelViewTransform.modelToViewX(constrained.x);
       handle.y = modelViewTransform.modelToViewY(constrained.y);
       view.rebuild();
-    },
-    end: () => {
-      const history = sceneHistoryRegistry.history;
-      if (!history) {
-        return;
-      }
-      const after = { ...getP3() };
-      if (beforeP3.x === after.x && beforeP3.y === after.y) {
-        return;
-      }
-      const before = beforeP3;
-      history.execute({
-        description: "Adjust curvature",
-        execute: () => {
-          setP3(after);
-          rebuildFromHistory();
-        },
-        undo: () => {
-          setP3(before);
-          rebuildFromHistory();
-        },
-      });
     },
   });
   handle.addInputListener(drag);
@@ -443,20 +414,16 @@ function attachVertexPlaneEdgeDrag(
   getP3: () => Point,
   setP1: (p: Point) => void,
   setP2: (p: Point) => void,
-  view: RebuildableView,
+  view: DraggableElementView,
   modelViewTransform: ModelViewTransform2,
   tandem: Tandem,
 ): void {
-  const rebuildFromHistory = historySafeRebuild(view);
-  let beforeP1: Point = { x: 0, y: 0 };
-  let beforeP2: Point = { x: 0, y: 0 };
+  const history = createDragHistoryHooks("Resize element", view.element);
   const drag = new RichDragListener({
     tandem: tandem,
     transform: modelViewTransform,
-    start: () => {
-      beforeP1 = { ...getP1() };
-      beforeP2 = { ...getP2() };
-    },
+    start: history.start,
+    end: history.end,
     drag: (_event, listener) => {
       const { x: dx, y: dy } = listener.modelDelta;
       const p1 = getP1();
@@ -479,34 +446,6 @@ function attachVertexPlaneEdgeDrag(
         setP2(newP);
       }
       view.rebuild();
-    },
-    end: () => {
-      const history = sceneHistoryRegistry.history;
-      if (!history) {
-        return;
-      }
-      const afterP1 = { ...getP1() };
-      const afterP2 = { ...getP2() };
-      const unchanged =
-        beforeP1.x === afterP1.x && beforeP1.y === afterP1.y && beforeP2.x === afterP2.x && beforeP2.y === afterP2.y;
-      if (unchanged) {
-        return;
-      }
-      const bp1 = beforeP1;
-      const bp2 = beforeP2;
-      history.execute({
-        description: "Resize element",
-        execute: () => {
-          setP1(afterP1);
-          setP2(afterP2);
-          rebuildFromHistory();
-        },
-        undo: () => {
-          setP1(bp1);
-          setP2(bp2);
-          rebuildFromHistory();
-        },
-      });
     },
   });
   handle.addInputListener(drag);
@@ -542,12 +481,13 @@ export function pointAccessors<K extends string>(
 export function attachTranslationDrag(
   bodyNode: Node,
   points: ReadonlyArray<{ get: () => Point; set: (p: Point) => void }>,
-  view: RebuildableView,
+  view: DraggableElementView,
   modelViewTransform: ModelViewTransform2,
   tandem: Tandem,
 ): RichDragListener {
   bodyNode.cursor = "grab";
-  const rebuildFromHistory = historySafeRebuild(view);
+
+  const history = createDragHistoryHooks("Move element", view.element);
 
   // Positions captured at the start of each press — used for snap calculations.
   let startPositions: Point[] = [];
@@ -563,13 +503,19 @@ export function attachTranslationDrag(
   bodyNode.tagName = "div";
   bodyNode.focusable = true;
   const a11y = StringManager.getInstance().getCommonA11yStrings();
-  bodyNode.accessibleName = a11y.dragBodyStringProperty;
+  const bodyNameProperty = new PatternStringProperty(a11y.moveElementPatternStringProperty, {
+    name: view.elementNameProperty,
+  });
+  bodyNode.accessibleName = bodyNameProperty;
   bodyNode.accessibleHelpText = a11y.dragBodyHelpStringProperty;
+  bodyNode.disposeEmitter.addListener(() => bodyNameProperty.dispose());
+  view.setBodyNode(bodyNode);
 
   const richDragListener = new RichDragListener({
     tandem: tandem,
     transform: modelViewTransform,
     start: () => {
+      history.start();
       startPositions = points.map(({ get }) => ({ ...get() }));
       accX = 0;
       accY = 0;
@@ -640,42 +586,7 @@ export function attachTranslationDrag(
       }
       view.rebuild();
     },
-    end: () => {
-      const history = sceneHistoryRegistry.history;
-      if (!history) {
-        return;
-      }
-      const after = points.map(({ get }) => ({ ...get() }));
-      const before = startPositions.map((p) => ({ ...p }));
-      const unchanged = before.every((p, i) => {
-        const a = after[i];
-        return a !== undefined && p.x === a.x && p.y === a.y;
-      });
-      if (unchanged) {
-        return;
-      }
-      history.execute({
-        description: "Move element",
-        execute: () => {
-          for (let i = 0; i < points.length; i++) {
-            const p = after[i];
-            if (p) {
-              points[i]?.set(p);
-            }
-          }
-          rebuildFromHistory();
-        },
-        undo: () => {
-          for (let i = 0; i < points.length; i++) {
-            const p = before[i];
-            if (p) {
-              points[i]?.set(p);
-            }
-          }
-          rebuildFromHistory();
-        },
-      });
-    },
+    end: history.end,
   });
   bodyNode.addInputListener(richDragListener);
   return richDragListener;

@@ -44,6 +44,7 @@ import { Tandem } from "scenerystack/tandem";
 import { describe, expect, it } from "vitest";
 import { type ComponentKey, createDefaultElement } from "../src/common/model/ComponentFactory.js";
 import type { DetectorElement } from "../src/common/model/detectors/DetectorElement.js";
+import type { EquilateralPrism } from "../src/common/model/glass/EquilateralPrism.js";
 import { OpticsScene } from "../src/common/model/optics/OpticsScene.js";
 import type { BaseOpticalElementView } from "../src/common/view/BaseOpticalElementView.js";
 import { DetectorChartPanel } from "../src/common/view/detectors/DetectorChartPanel.js";
@@ -674,10 +675,9 @@ describe("Memory leak regression", () => {
 describeDisposalLeaks([{ name: "ViewOptionsModel", create: () => new ViewOptionsModel() }]);
 
 // ── Undo history must not retain disposed views via rebuild closures ─────────
-// Pointer-fuzz fills CommandHistory with drag commands. Those used to capture
-// `() => view.rebuild()` strongly, so deleted element views (and their node
-// trees) stayed reachable until the stack rotated past MAX_HISTORY_SIZE.
-// createDragHistoryHooks (and the attach*Drag helpers) now WeakRef the view.
+// Pointer-fuzz fills CommandHistory with drag commands. If they captured the view,
+// deleted element views (and their node trees) would stay reachable until the stack
+// rotated past MAX_HISTORY_SIZE. Commands refer to the model element only.
 describe("drag history does not retain disposed views", () => {
   const mvt = ModelViewTransform2.createSinglePointScaleInvertedYMapping(Vector2.ZERO, new Vector2(500, 400), 100);
 
@@ -690,18 +690,11 @@ describe("drag history does not retain disposed views", () => {
     const el = createDefaultElement(key, 0, 0);
     scene.addElement(el);
     const view = createOpticalElementView(el, mvt, Tandem.OPT_OUT, viewOptions) as BaseOpticalElementView;
-    let phase: "before" | "after" = "before";
-    const hooks = createDragHistoryHooks(
-      "Resize",
-      view,
-      () => (phase === "before" ? [0, 1] : [2, 3]),
-      (owner) => {
-        owner.rebuild();
-      },
-    );
+    const hooks = createDragHistoryHooks("Resize", view.element);
     hooks.start();
-    phase = "after";
+    (el as EquilateralPrism).setSize(0.7);
     hooks.end();
+    expect(scene.history.canUndo).toBe(true);
     const viewRef = new WeakRef<object>(view);
     view.disposeSubtree();
     scene.removeElement(el.id, false);
@@ -710,7 +703,7 @@ describe("drag history does not retain disposed views", () => {
   }
 
   it("prism view is collectible while createDragHistoryHooks command remains on the stack", async () => {
-    const { viewRef, scene } = disposeViewAfterDragHistoryHooks("prism");
+    const { viewRef, scene } = disposeViewAfterDragHistoryHooks("equilateralPrism");
     await forceGC(viewRef);
     const retained = viewRef.deref() !== undefined;
     scene.history.clear();

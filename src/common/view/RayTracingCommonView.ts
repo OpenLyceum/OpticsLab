@@ -176,6 +176,7 @@ export class RayTracingCommonView extends ScreenView {
       if (visible) {
         sceneHistoryRegistry.setHistory(model.scene.history);
         trackRegistry.setActiveScope(this.viewOptions.scopeId);
+        viewSnapState.setSnapToGrid(model.scene.snapToGridProperty);
       } else {
         sceneHistoryRegistry.clearHistory(model.scene.history);
         trackRegistry.clearActiveScope(this.viewOptions.scopeId);
@@ -198,11 +199,16 @@ export class RayTracingCommonView extends ScreenView {
     // showGrid is initialised from a query parameter (one-time override only).
     model.scene.showGridProperty.value = opticsLabQueryParameters.showGrid;
 
-    // snapToGrid, gridSpacing, and maxRayDepth are duplicated between the
-    // preferences model and the scene so that both the preferences panel UI
-    // and PhET-iO state capture see up-to-date values.  syncBidirectional
-    // handles the mutual update without re-entrant loops.
-    syncBidirectional(_opticsLabPreferences.snapToGridProperty, model.scene.snapToGridProperty);
+    // Snapping belongs to each screen, next to that screen's grid. The preference sets
+    // it on every screen, but a change on one screen does not reach the others.
+    _opticsLabPreferences.snapToGridProperty.link((snapToGrid) => {
+      model.scene.snapToGridProperty.value = snapToGrid;
+    });
+
+    // gridSpacing and maxRayDepth are duplicated between the preferences model and the
+    // scene so that both the preferences panel UI and PhET-iO state capture see
+    // up-to-date values.  syncBidirectional handles the mutual update without
+    // re-entrant loops.
     syncBidirectional(_opticsLabPreferences.gridSpacingProperty, model.scene.gridSizeProperty);
     syncBidirectional(_opticsLabPreferences.maxRayDepthProperty, model.scene.maxRayDepthProperty);
 
@@ -253,13 +259,11 @@ export class RayTracingCommonView extends ScreenView {
     model.scene.gridSizeProperty.lazyLink(buildGrid);
     this.visibleBoundsProperty.lazyLink(() => buildGrid(model.scene.gridSizeProperty.value));
 
-    const snapToGridProperty = _opticsLabPreferences.snapToGridProperty;
     gridVisibleProperty.lazyLink((visible) => {
       if (!visible) {
-        snapToGridProperty.reset();
+        model.scene.snapToGridProperty.value = false;
       }
     });
-    viewSnapState.setSnapToGrid(snapToGridProperty);
 
     // ── Ray Propagation Layer (behind elements so rays don't block handles) ─
     this.rayPropagationView = new RayPropagationView(
@@ -453,6 +457,16 @@ export class RayTracingCommonView extends ScreenView {
       }
     });
 
+    // Undo and redo change only the model. Rebuild every view that exists now: the one that was
+    // current when a command was recorded may have been deleted and replaced since.
+    model.scene.history.historyAppliedEmitter.addListener(() => {
+      for (const view of this.elementViewMap.values()) {
+        if (view instanceof BaseOpticalElementView) {
+          view.rebuild();
+        }
+      }
+    });
+
     // PhET-iO can replace the model object inside an existing group wrapper.
     // Rebuild the corresponding view so editing, rendering, and lookup all
     // continue to reference the same replacement object.
@@ -489,7 +503,7 @@ export class RayTracingCommonView extends ScreenView {
       modelViewTransform,
       this.selectedElementProperty,
       this.visibleBoundsProperty,
-      _opticsLabPreferences.snapToGridProperty,
+      model.scene.snapToGridProperty,
       this.viewOptions,
       tandem,
     );
@@ -500,8 +514,8 @@ export class RayTracingCommonView extends ScreenView {
       ...FLAT_RESET_ALL_BUTTON_OPTIONS,
       listener: () => {
         model.reset();
-        _opticsLabPreferences.snapToGridProperty.reset();
-        _opticsLabPreferences.gridSpacingProperty.reset();
+        // Preferences keep their values; the screen goes back to following them.
+        model.scene.snapToGridProperty.value = _opticsLabPreferences.snapToGridProperty.value;
         this.reset();
         toolsPanel.reset();
       },
@@ -601,7 +615,7 @@ export class RayTracingCommonView extends ScreenView {
       [TOOL_HOTKEYS.handles, this.viewOptions.handlesVisibleProperty],
       [TOOL_HOTKEYS.focalMarkers, this.viewOptions.focalMarkersVisibleProperty],
       [TOOL_HOTKEYS.grid, model.scene.showGridProperty],
-      [TOOL_HOTKEYS.snapToGrid, _opticsLabPreferences.snapToGridProperty],
+      [TOOL_HOTKEYS.snapToGrid, model.scene.snapToGridProperty],
       [TOOL_HOTKEYS.rayArrows, this.viewOptions.rayArrowsVisibleProperty],
       [TOOL_HOTKEYS.rayStubs, this.viewOptions.rayStubsEnabledProperty],
     ]);
@@ -795,12 +809,6 @@ export class RayTracingCommonView extends ScreenView {
     view.disposeEmitter.addListener(() => {
       pointerPressedProperty.unlink(pressedListener);
     });
-
-    // Give each element an accessible name so screen readers can identify it.
-    // Internal types without a carousel label use the same fallback as the screen summary.
-    view.accessibleName =
-      StringManager.getInstance().getElementTypeNameStrings().get(element.type) ??
-      StringManager.getInstance().getCommonA11yStrings().selectedElementStringProperty;
 
     const SelectThis = (): void => {
       this.selectedElementProperty.value = element;

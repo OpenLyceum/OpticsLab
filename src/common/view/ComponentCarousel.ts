@@ -5,7 +5,9 @@
  * onto the scene. Each carousel item is a small icon representing a component
  * type. Pressing an icon creates a new instance of that component at the
  * pointer position in MODEL coordinates, adds it to the model scene, and
- * creates the corresponding interactive view in the elements layer.
+ * creates the corresponding interactive view in the elements layer. Each icon
+ * is also a button that adds the component at the centre of the bench, for
+ * keyboard and screen-reader users.
  *
  * Element construction is delegated to ComponentFactory (model layer) so this
  * file no longer needs to import every model class directly.
@@ -14,11 +16,11 @@
  * focused on carousel orchestration.
  */
 
-import type { ReadOnlyProperty } from "scenerystack/axon";
+import { PatternStringProperty, type ReadOnlyProperty } from "scenerystack/axon";
 import type { Vector2 } from "scenerystack/dot";
 import type { ModelViewTransform2 } from "scenerystack/phetcommon";
-import { Node, type PressListenerEvent, RichDragListener, Text } from "scenerystack/scenery";
-import { Carousel, type CarouselItem } from "scenerystack/sun";
+import { DragListener, Node, type PressListenerEvent, Text } from "scenerystack/scenery";
+import { Carousel, type CarouselItem, RectangularPushButton } from "scenerystack/sun";
 import { StringManager } from "../../i18n/StringManager.js";
 import OpticsLabColors from "../../OpticsLabColors.js";
 import {
@@ -170,6 +172,7 @@ export function createComponentCarousel(
   const carouselSeparatorLineWidth = 1;
   const carouselNavArrowStrokeWidth = 2;
 
+  const a11yStrings = StringManager.getInstance().getCommonA11yStrings();
   const allDescriptors = getComponentDescriptors();
 
   // If a key list is provided, filter and order by it; otherwise use all.
@@ -205,10 +208,27 @@ export function createComponentCarousel(
       container.mouseArea = container.localBounds;
       container.touchArea = container.localBounds.dilated(touchTargetPaddingPx);
 
+      // Keyboard and screen-reader activation: add the element at the centre of the bench and move
+      // focus to it, ready for the arrow keys. A pointer press never fires this event.
+      const nameProperty = new PatternStringProperty(a11yStrings.addComponentPatternStringProperty, {
+        name: descriptor.label,
+      });
+      container.mutate({
+        tagName: "button",
+        accessibleName: nameProperty,
+        accessibleHelpText: a11yStrings.addComponentHelpStringProperty,
+      });
+      container.disposeEmitter.addListener(() => nameProperty.dispose());
+      container.addInputListener({
+        click: () => {
+          onAddElement(createDefaultElement(descriptor.key, 0, 0))?.focusBody();
+        },
+      });
+
       // Creator with drag forwarding: press an icon → create element at the
       // pointer position (converted to model coords) → forward the drag.
       container.addInputListener(
-        RichDragListener.createForwardingListener(container, (event: PressListenerEvent) => {
+        DragListener.createForwardingListener((event: PressListenerEvent) => {
           // event.pointer.point is in global (window) coordinates.
           // modelViewTransform expects ScreenView-local (layout-bounds) coordinates.
           // globalToLocal() corrects for display scale and offset before converting to model space.
@@ -241,9 +261,6 @@ export function createComponentCarousel(
       lineWidth: carouselSeparatorLineWidth,
     },
     buttonOptions: {
-      // Carousel gives both page buttons the same options and exposes no per-button handle, so they
-      // share one name. Distinct previous/next names would need an upstream Carousel change.
-      accessibleName: StringManager.getInstance().getCommonA11yStrings().carouselPageStringProperty,
       baseColor: OpticsLabColors.carouselButtonBaseColorProperty,
       arrowPathOptions: {
         stroke: OpticsLabColors.carouselArrowStrokeProperty,
@@ -251,6 +268,14 @@ export function createComponentCarousel(
       },
     },
   });
+
+  // Carousel gives both page buttons the same options, so name them here. Its children list the next
+  // button before the previous one.
+  const [nextButton, previousButton] = carousel.children.filter((child) => child instanceof RectangularPushButton);
+  if (nextButton && previousButton) {
+    nextButton.accessibleName = a11yStrings.nextComponentsStringProperty;
+    previousButton.accessibleName = a11yStrings.previousComponentsStringProperty;
+  }
 
   return carousel;
 }

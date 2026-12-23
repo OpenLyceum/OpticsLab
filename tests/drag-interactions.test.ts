@@ -17,7 +17,9 @@
 import { Vector2 } from "scenerystack/dot";
 import { ModelViewTransform2 } from "scenerystack/phetcommon";
 import { describe, expect, it } from "vitest";
+import { DetectorElement } from "../src/common/model/detectors/DetectorElement.js";
 import { Glass } from "../src/common/model/glass/Glass.js";
+import { SegmentMirror } from "../src/common/model/mirrors/SegmentMirror.js";
 import { CommandHistory } from "../src/common/model/optics/CommandHistory.js";
 import { GlassView } from "../src/common/view/glass/GlassView.js";
 import { sceneHistoryRegistry } from "../src/common/view/SceneHistoryRegistry.js";
@@ -49,44 +51,40 @@ function fireDown(node: { inputListeners: unknown[] }): void {
 // ── 1. createDragHistoryHooks ───────────────────────────────────────────────
 
 describe("createDragHistoryHooks", () => {
-  it("records an undoable snapshot command for a changed drag", () => {
+  it("records an undoable command for a changed element", () => {
     withHistory((history) => {
-      const state = { x: 1, y: 2 };
-      const hooks = createDragHistoryHooks(
-        "Test drag",
-        state,
-        (owner) => [owner.x, owner.y],
-        (owner, v) => {
-          owner.x = v[0] ?? owner.x;
-          owner.y = v[1] ?? owner.y;
-        },
-      );
+      const mirror = new SegmentMirror({ x: 1, y: 2 }, { x: 3, y: 4 });
+      const hooks = createDragHistoryHooks("Test drag", mirror);
 
       hooks.start();
-      state.x = 10;
-      state.y = 20;
+      mirror.p1 = { x: 10, y: 20 };
       hooks.end();
 
       expect(history.canUndo).toBe(true);
       history.undo();
-      expect(state).toEqual({ x: 1, y: 2 });
+      expect(mirror.p1).toEqual({ x: 1, y: 2 });
+      expect(mirror.p2).toEqual({ x: 3, y: 4 });
       history.redo();
-      expect(state).toEqual({ x: 10, y: 20 });
+      expect(mirror.p1).toEqual({ x: 10, y: 20 });
     });
   });
 
-  it("records nothing when the drag did not change the state", () => {
+  it("records nothing when the drag did not change the element", () => {
     withHistory((history) => {
-      const state = { x: 1 };
-      const hooks = createDragHistoryHooks(
-        "Test drag",
-        state,
-        (owner) => [owner.x],
-        (owner, v) => {
-          owner.x = v[0] ?? owner.x;
-        },
-      );
+      const hooks = createDragHistoryHooks("Test drag", new SegmentMirror({ x: 1, y: 2 }, { x: 3, y: 4 }));
       hooks.start();
+      hooks.end();
+      expect(history.canUndo).toBe(false);
+    });
+  });
+
+  it("ignores a detector's measurements", () => {
+    withHistory((history) => {
+      const detector = new DetectorElement({ x: 0, y: -1 }, { x: 0, y: 1 });
+      const hooks = createDragHistoryHooks("Test drag", detector);
+      hooks.start();
+      detector.totalHitCount = 5;
+      detector.totalPower = 2;
       hooks.end();
       expect(history.canUndo).toBe(false);
     });

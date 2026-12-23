@@ -38,7 +38,7 @@ export class SingleRaySourceView extends BaseOpticalElementView {
     tandem: Tandem,
     viewOptions?: ViewOptionsModel,
   ) {
-    super();
+    super(source);
     this.source = source;
     this.modelViewTransform = modelViewTransform;
     const handlesVisibleProperty = viewOptions?.handlesVisibleProperty ?? new BooleanProperty(true);
@@ -59,6 +59,7 @@ export class SingleRaySourceView extends BaseOpticalElementView {
       modelViewTransform,
       tandem.createTandem("directionDragListener"),
       handlesVisibleProperty,
+      "direction",
     );
 
     this.addChild(this.dirPath);
@@ -146,7 +147,6 @@ export class SingleRaySourceView extends BaseOpticalElementView {
     this.arrowPath.shape = arrowShape;
 
     this.handleDirection.syncToModel();
-    this.rebuildEmitter.emit();
   }
 }
 

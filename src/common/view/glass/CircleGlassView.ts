@@ -33,7 +33,7 @@ export class CircleGlassView extends BaseOpticalElementView {
     tandem: Tandem,
     viewOptions?: ViewOptionsModel,
   ) {
-    super();
+    super(glass);
     this.glass = glass;
     this.modelViewTransform = modelViewTransform;
 
@@ -56,6 +56,7 @@ export class CircleGlassView extends BaseOpticalElementView {
       modelViewTransform,
       tandem.createTandem("centerDragListener"),
       handlesVisibleProperty,
+      "center",
     );
     // Boundary handle: resizes the circle (only p2 moves)
     this.handleBoundary = makeEndpointHandle(
@@ -67,6 +68,7 @@ export class CircleGlassView extends BaseOpticalElementView {
       modelViewTransform,
       tandem.createTandem("boundaryDragListener"),
       handlesVisibleProperty,
+      "radius",
     );
 
     this.addChild(this.circlePath);
@@ -108,7 +110,6 @@ export class CircleGlassView extends BaseOpticalElementView {
     this.circlePath.shape = new Shape().circle(vcx, vcy, vr);
     this.handleCenter.syncToModel();
     this.handleBoundary.syncToModel();
-    this.rebuildEmitter.emit();
   }
 }
 

@@ -54,7 +54,7 @@ export class IdealLensView extends BaseOpticalElementView {
     tandem: Tandem,
     viewOptions: ViewOptionsModel,
   ) {
-    super();
+    super(lens);
     this.lens = lens;
     this.modelViewTransform = modelViewTransform;
 
@@ -89,6 +89,7 @@ export class IdealLensView extends BaseOpticalElementView {
       modelViewTransform,
       tandem.createTandem("handle1DragListener"),
       viewOptions.handlesVisibleProperty,
+      "firstEnd",
     );
     this.handle2 = makeEndpointHandle(
       () => lens.p2,
@@ -99,6 +100,7 @@ export class IdealLensView extends BaseOpticalElementView {
       modelViewTransform,
       tandem.createTandem("handle2DragListener"),
       viewOptions.handlesVisibleProperty,
+      "secondEnd",
     );
 
     this.addChild(this.linePath);
@@ -240,8 +242,6 @@ export class IdealLensView extends BaseOpticalElementView {
       this.focalMarker1.shape = null;
       this.focalMarker2.shape = null;
     }
-
-    this.rebuildEmitter.emit();
   }
 }
 

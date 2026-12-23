@@ -35,8 +35,13 @@ import {
   segment,
 } from "../../model/optics/Geometry.js";
 import { BaseOpticalElementView } from "../BaseOpticalElementView.js";
-import { sceneHistoryRegistry } from "../SceneHistoryRegistry.js";
-import { attachTranslationDrag, type DragHandle, makeEndpointHandle, unlinkHandleVisibility } from "../ViewHelpers.js";
+import {
+  attachTranslationDrag,
+  createDragHistoryHooks,
+  type DragHandle,
+  makeEndpointHandle,
+  unlinkHandleVisibility,
+} from "../ViewHelpers.js";
 
 export class GlassView extends BaseOpticalElementView {
   private readonly _bodyDragListener: RichDragListener;
@@ -71,7 +76,7 @@ export class GlassView extends BaseOpticalElementView {
     handleVerts?: GlassPathPoint[],
     handlesVisibleProperty?: TReadOnlyProperty<boolean>,
   ) {
-    super();
+    super(glass);
     this.glass = glass;
     this.modelViewTransform = modelViewTransform;
     this.glassTandem = tandem ?? Tandem.OPT_OUT;
@@ -138,6 +143,8 @@ export class GlassView extends BaseOpticalElementView {
         this.modelViewTransform,
         this.glassTandem.createTandem(`vertexDragListener${index}`),
         this.handlesVisibleProperty,
+        "cornerPattern",
+        index + 1,
       );
       if (this.isPrism && this.glass.path.length > 3) {
         const removeBtn = this.createRemoveButton();
@@ -217,35 +224,11 @@ export class GlassView extends BaseOpticalElementView {
         if (a && b) {
           const clickMidX = (a.x + b.x) / 2;
           const clickMidY = (a.y + b.y) / 2;
+          const history = createDragHistoryHooks("Add vertex", this.glass);
+          history.start();
           this.glass.addVertexOnEdge(edgeIndex, { x: clickMidX, y: clickMidY });
-          this.refreshAfterVertexChange();
-
-          // Record as an undoable command (already applied, so push not execute).
-          // The inserted vertex is tracked by object identity so undo/redo stay
-          // correct even after later drags mutate its coordinates.
-          const insertAt = (idx + 1) % len;
-          const inserted = glassPath[insertAt];
-          const history = sceneHistoryRegistry.history;
-          if (history && inserted) {
-            const glass = this.glass;
-            const viewRef = new WeakRef(this);
-            history.push({
-              description: "Add vertex",
-              execute: () => {
-                if (!glassPath.includes(inserted)) {
-                  glassPath.splice(Math.min(insertAt, glassPath.length), 0, inserted);
-                }
-                viewRef.deref()?.refreshAfterVertexChange();
-              },
-              undo: () => {
-                const insertedIndex = glassPath.indexOf(inserted);
-                if (insertedIndex >= 0) {
-                  glass.removeVertex(insertedIndex);
-                }
-                viewRef.deref()?.refreshAfterVertexChange();
-              },
-            });
-          }
+          history.end();
+          this.rebuild();
         }
       },
     });
@@ -277,47 +260,23 @@ export class GlassView extends BaseOpticalElementView {
     removeBtn.addInputListener({
       down: (event: { handle: () => void }) => {
         event.handle();
-        const idx = this.glass.path.indexOf(vert);
-        if (idx >= 0 && this.glass.removeVertex(idx)) {
-          this.refreshAfterVertexChange();
-
-          // Record as an undoable command (already applied, so push not execute).
-          const history = sceneHistoryRegistry.history;
-          if (history) {
-            const glass = this.glass;
-            const viewRef = new WeakRef(this);
-            history.push({
-              description: "Remove vertex",
-              execute: () => {
-                const i = glass.path.indexOf(vert);
-                if (i >= 0) {
-                  glass.removeVertex(i);
-                }
-                viewRef.deref()?.refreshAfterVertexChange();
-              },
-              undo: () => {
-                glass.path.splice(Math.min(idx, glass.path.length), 0, vert);
-                viewRef.deref()?.refreshAfterVertexChange();
-              },
-            });
-          }
+        const history = createDragHistoryHooks("Remove vertex", this.glass);
+        history.start();
+        if (this.glass.removeVertex(this.glass.path.indexOf(vert))) {
+          history.end();
+          this.rebuild();
         }
       },
     });
   }
 
   /**
-   * Refresh handles and geometry after the path gained or lost a vertex.
-   * Safe to call from undo/redo commands that may outlive this view: the
-   * model mutation has already happened, so a disposed view just skips the
-   * visual refresh (a fresh view built from the model will be correct).
+   * Whether the path has gained or lost a vertex since the handles were made,
+   * through an edit here or an undo or redo.
    */
-  private refreshAfterVertexChange(): void {
-    if (this.isDisposed) {
-      return;
-    }
-    this.rebuildHandlesAndDragListener();
-    this.rebuild();
+  private haveVerticesChanged(): boolean {
+    const { path } = this.glass;
+    return path.length !== this.handleVerts.length || path.some((vertex, i) => vertex !== this.handleVerts[i]);
   }
 
   /**
@@ -360,6 +319,10 @@ export class GlassView extends BaseOpticalElementView {
   }
 
   protected override _doRebuild(): void {
+    if (this.isPrism && this.haveVerticesChanged()) {
+      this.rebuildHandlesAndDragListener();
+    }
+
     const pathPoints = this.glass.path;
     const n = pathPoints.length;
 

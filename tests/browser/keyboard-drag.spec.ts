@@ -26,7 +26,7 @@ test("arrow-key dragging keeps focus on the optical element", async ({ page }) =
   await page.getByRole("button", { name: "Choose a Preset Empty Lab" }).press("Enter");
   await page.getByRole("option", { name: "Convex Lens Focus" }).dispatchEvent("click");
 
-  const body = page.getByText("Move element", { exact: true }).first();
+  const body = page.getByText("Move Beam", { exact: true });
   await body.focus();
   await expect(body).toBeFocused();
   for (const key of ["ArrowRight", "ArrowDown", "ArrowLeft"]) {

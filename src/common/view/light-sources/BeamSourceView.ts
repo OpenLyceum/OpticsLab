@@ -39,7 +39,7 @@ export class BeamSourceView extends BaseOpticalElementView {
     tandem: Tandem,
     viewOptions?: ViewOptionsModel,
   ) {
-    super();
+    super(source);
     this.source = source;
     this.modelViewTransform = modelViewTransform;
     const handlesVisibleProperty = viewOptions?.handlesVisibleProperty ?? new BooleanProperty(true);
@@ -66,6 +66,7 @@ export class BeamSourceView extends BaseOpticalElementView {
       modelViewTransform,
       tandem.createTandem("handle1DragListener"),
       handlesVisibleProperty,
+      "firstEnd",
     );
     this.handle2 = makeEndpointHandle(
       () => source.p2,
@@ -76,6 +77,7 @@ export class BeamSourceView extends BaseOpticalElementView {
       modelViewTransform,
       tandem.createTandem("handle2DragListener"),
       handlesVisibleProperty,
+      "secondEnd",
     );
 
     this.addChild(this.shieldPath);
@@ -133,8 +135,6 @@ export class BeamSourceView extends BaseOpticalElementView {
     // Endpoint handles
     this.handle1.syncToModel();
     this.handle2.syncToModel();
-
-    this.rebuildEmitter.emit();
   }
 }
 

@@ -41,7 +41,7 @@ export class BeamSplitterView extends BaseOpticalElementView {
     tandem: Tandem,
     viewOptions?: ViewOptionsModel,
   ) {
-    super();
+    super(splitter);
     this.splitter = splitter;
     this.modelViewTransform = modelViewTransform;
     const handlesVisibleProperty = viewOptions?.handlesVisibleProperty ?? new BooleanProperty(true);
@@ -68,6 +68,7 @@ export class BeamSplitterView extends BaseOpticalElementView {
       modelViewTransform,
       tandem.createTandem("handle1DragListener"),
       handlesVisibleProperty,
+      "firstEnd",
     );
     this.handle2 = makeEndpointHandle(
       () => splitter.p2,
@@ -78,6 +79,7 @@ export class BeamSplitterView extends BaseOpticalElementView {
       modelViewTransform,
       tandem.createTandem("handle2DragListener"),
       handlesVisibleProperty,
+      "secondEnd",
     );
 
     this.addChild(this.backPath);
@@ -122,7 +124,6 @@ export class BeamSplitterView extends BaseOpticalElementView {
     this.bodyHitPath.shape = buildLineHitShape(vx1, vy1, vx2, vy2);
     this.handle1.syncToModel();
     this.handle2.syncToModel();
-    this.rebuildEmitter.emit();
   }
 }
 

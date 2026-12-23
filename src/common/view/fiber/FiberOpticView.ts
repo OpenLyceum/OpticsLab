@@ -29,7 +29,7 @@ import OpticsLabNamespace from "../../../OpticsLabNamespace.js";
 import type { FiberOpticElement } from "../../model/fiber/FiberOpticElement.js";
 import type { Point } from "../../model/optics/Geometry.js";
 import { BaseOpticalElementView } from "../BaseOpticalElementView.js";
-import { attachEndpointDrag, attachTranslationDrag, createHandle, type DragHandle } from "../ViewHelpers.js";
+import { attachTranslationDrag, type DragHandle, makeEndpointHandle } from "../ViewHelpers.js";
 import type { ViewOptionsModel } from "../ViewOptionsModel.js";
 
 // ── Internal geometry helpers ─────────────────────────────────────────────────
@@ -126,7 +126,7 @@ export class FiberOpticView extends BaseOpticalElementView {
     tandem: Tandem,
     viewOptions?: ViewOptionsModel,
   ) {
-    super();
+    super(fiber);
     this.fiber = fiber;
     this.modelViewTransform = modelViewTransform;
     this.handlesVisibleProperty = viewOptions?.handlesVisibleProperty ?? new BooleanProperty(true);
@@ -153,49 +153,67 @@ export class FiberOpticView extends BaseOpticalElementView {
     });
 
     // ── Endpoint + control-point handles ──────────────────────────────────
-    this.handle1 = this._makeEndpointHandle(
+    this.handle1 = makeEndpointHandle(
       () => fiber.p1,
       (p) => {
         fiber.p1 = p;
       },
       this,
+      modelViewTransform,
       tandem.createTandem("handle1DragListener"),
+      this.handlesVisibleProperty,
+      "firstEnd",
     );
 
-    this.handle2 = this._makeEndpointHandle(
+    this.handle2 = makeEndpointHandle(
       () => fiber.p2,
       (p) => {
         fiber.p2 = p;
       },
       this,
+      modelViewTransform,
       tandem.createTandem("handle2DragListener"),
+      this.handlesVisibleProperty,
+      "secondEnd",
     );
 
-    this.handle3 = this._makeEndpointHandle(
+    this.handle3 = makeEndpointHandle(
       () => fiber.cp1,
       (p) => {
         fiber.cp1 = p;
       },
       this,
+      modelViewTransform,
       tandem.createTandem("handle3DragListener"),
+      this.handlesVisibleProperty,
+      "controlPointPattern",
+      1,
     );
 
-    this.handle4 = this._makeEndpointHandle(
+    this.handle4 = makeEndpointHandle(
       () => fiber.cp2,
       (p) => {
         fiber.cp2 = p;
       },
       this,
+      modelViewTransform,
       tandem.createTandem("handle4DragListener"),
+      this.handlesVisibleProperty,
+      "controlPointPattern",
+      2,
     );
 
-    this.handle5 = this._makeEndpointHandle(
+    this.handle5 = makeEndpointHandle(
       () => fiber.cp3,
       (p) => {
         fiber.cp3 = p;
       },
       this,
+      modelViewTransform,
       tandem.createTandem("handle5DragListener"),
+      this.handlesVisibleProperty,
+      "controlPointPattern",
+      3,
     );
 
     // ── Scene graph ───────────────────────────────────────────────────────
@@ -251,28 +269,6 @@ export class FiberOpticView extends BaseOpticalElementView {
     );
   }
 
-  /**
-   * Creates an endpoint-drag handle whose model position is tracked by
-   * getPoint/setPoint, and repositioned on every rebuild().
-   */
-  private _makeEndpointHandle(
-    getPoint: () => Point,
-    setPoint: (p: Point) => void,
-    view: { rebuild(): void },
-    tandem: Tandem,
-  ): DragHandle {
-    const handle = createHandle(getPoint(), this.modelViewTransform, this.handlesVisibleProperty) as DragHandle;
-    attachEndpointDrag(handle, getPoint, setPoint, view, this.modelViewTransform, tandem);
-    Object.assign(handle, {
-      syncToModel: () => {
-        const p = getPoint();
-        handle.x = this.modelViewTransform.modelToViewX(p.x);
-        handle.y = this.modelViewTransform.modelToViewY(p.y);
-      },
-    });
-    return handle;
-  }
-
   protected override _doRebuild(): void {
     // Rebuild the Glass polygon path from the current spline geometry.
     this.fiber.rebuildPath();
@@ -291,13 +287,11 @@ export class FiberOpticView extends BaseOpticalElementView {
     this.claddingPath.fill = glassFill(this.fiber.refIndex);
 
     // Sync all handle positions.
-    (this.handle1 as DragHandle & { syncToModel?(): void }).syncToModel?.();
-    (this.handle2 as DragHandle & { syncToModel?(): void }).syncToModel?.();
-    (this.handle3 as DragHandle & { syncToModel?(): void }).syncToModel?.();
-    (this.handle4 as DragHandle & { syncToModel?(): void }).syncToModel?.();
-    (this.handle5 as DragHandle & { syncToModel?(): void }).syncToModel?.();
-
-    this.rebuildEmitter.emit();
+    this.handle1.syncToModel();
+    this.handle2.syncToModel();
+    this.handle3.syncToModel();
+    this.handle4.syncToModel();
+    this.handle5.syncToModel();
   }
 }
 

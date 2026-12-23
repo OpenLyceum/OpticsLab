@@ -81,7 +81,7 @@ export class DetectorView extends BaseOpticalElementView {
     tandem: Tandem,
     viewOptions: ViewOptionsModel,
   ) {
-    super();
+    super(detector);
     this.detector = detector;
     this.modelViewTransform = modelViewTransform;
 
@@ -121,6 +121,7 @@ export class DetectorView extends BaseOpticalElementView {
       modelViewTransform,
       tandem.createTandem("handle1DragListener"),
       viewOptions.handlesVisibleProperty,
+      "firstEnd",
     );
     this.handle2 = makeEndpointHandle(
       () => detector.p2,
@@ -132,8 +133,12 @@ export class DetectorView extends BaseOpticalElementView {
       modelViewTransform,
       tandem.createTandem("handle2DragListener"),
       viewOptions.handlesVisibleProperty,
+      "secondEnd",
     );
-    this.handle3 = createHandle(detector.p3, modelViewTransform, viewOptions.handlesVisibleProperty);
+    this.handle3 = createHandle(detector.p3, modelViewTransform, viewOptions.handlesVisibleProperty, {
+      view: this,
+      purpose: "curvature",
+    });
 
     this.chartPanel = new DetectorChartPanel({ onAcquire: () => detector.startAcquisition() });
     this.chartPanel.cursor = "pointer";
@@ -234,7 +239,6 @@ export class DetectorView extends BaseOpticalElementView {
     this.handle3.y = this.modelViewTransform.modelToViewY(p3.y);
 
     this.updateChartPosition();
-    this.rebuildEmitter.emit();
   }
 
   /**

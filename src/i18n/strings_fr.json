@@ -38,9 +38,9 @@
     "legLength": "Côté (m)",
     "size": "Taille (m)",
     "length": "Longueur (m)",
-    "refractiveIndex": "Indice de réfr.",
-    "claddingRefractiveIndex": "Gaine n",
-    "coreRefractiveIndex": "Cœur n",
+    "refractiveIndex": "Indice (589 nm)",
+    "claddingRefractiveIndex": "Gaine n (589 nm)",
+    "coreRefractiveIndex": "Cœur n (589 nm)",
     "coreFraction": "Fraction cœur",
     "focalLength": "Distance focale (m)",
     "radiusOfCurvature": "Rayon de courbure (m)",
@@ -185,36 +185,33 @@
       "screenSummary": {
         "playArea": "La zone de jeu est un banc optique où les rayons lumineux traversent des éléments optiques tels que des lentilles, des miroirs, des séparateurs de faisceau, des réseaux et des détecteurs. Les rayons tracent leur trajet à mesure que la scène change.",
         "controlArea": "Les commandes ajoutent des éléments optiques depuis un carrousel de composants, modifient les paramètres de l'élément sélectionné, utilisent des outils de mesure, et téléchargent ou réinitialisent la scène. Un bouton Tout réinitialiser ramène la simulation à son état initial.",
-        "interactionHint": "Ajoutez des éléments optiques depuis le carrousel et disposez-les sur le banc pour tracer les rayons lumineux à travers votre montage."
+        "interactionHint": "Atteignez le carrousel avec la touche Tab et appuyez sur Entrée pour ajouter un composant, ou faites-le glisser sur le banc. Disposez ensuite les éléments pour tracer les rayons lumineux."
       }
     },
     "lab": {
       "screenSummary": {
         "playArea": "La zone de jeu est un banc optique où les rayons lumineux traversent des éléments optiques tels que des lentilles, des miroirs, des séparateurs de faisceau, des réseaux et des détecteurs. Les rayons tracent leur trajet à mesure que la scène change.",
         "controlArea": "Les commandes ajoutent des éléments optiques depuis un carrousel de composants, modifient les paramètres de l'élément sélectionné, utilisent des outils de mesure, et téléchargent ou réinitialisent la scène. Un bouton Tout réinitialiser ramène la simulation à son état initial.",
-        "interactionHint": "Ajoutez des éléments optiques depuis le carrousel et disposez-les sur le banc pour tracer les rayons lumineux à travers votre montage."
+        "interactionHint": "Atteignez le carrousel avec la touche Tab et appuyez sur Entrée pour ajouter un composant, ou faites-le glisser sur le banc. Disposez ensuite les éléments pour tracer les rayons lumineux."
       }
     },
     "presets": {
       "screenSummary": {
         "playArea": "La zone de jeu est un banc optique où les rayons lumineux traversent des éléments optiques tels que des lentilles, des miroirs, des séparateurs de faisceau, des réseaux et des détecteurs. Les rayons tracent leur trajet à mesure que la scène change.",
         "controlArea": "Les commandes ajoutent des éléments optiques depuis un carrousel de composants, modifient les paramètres de l'élément sélectionné, utilisent des outils de mesure, et téléchargent ou réinitialisent la scène. Un bouton Tout réinitialiser ramène la simulation à son état initial.",
-        "interactionHint": "Ajoutez des éléments optiques depuis le carrousel et disposez-les sur le banc pour tracer les rayons lumineux à travers votre montage."
+        "interactionHint": "Atteignez le carrousel avec la touche Tab et appuyez sur Entrée pour ajouter un composant, ou faites-le glisser sur le banc. Disposez ensuite les éléments pour tracer les rayons lumineux."
       }
     },
     "diffraction": {
       "screenSummary": {
         "playArea": "La zone de jeu est un banc optique où les rayons lumineux traversent des éléments optiques tels que des lentilles, des miroirs, des séparateurs de faisceau, des réseaux et des détecteurs. Les rayons tracent leur trajet à mesure que la scène change.",
         "controlArea": "Les commandes ajoutent des éléments optiques depuis un carrousel de composants, modifient les paramètres de l'élément sélectionné, utilisent des outils de mesure, et téléchargent ou réinitialisent la scène. Un bouton Tout réinitialiser ramène la simulation à son état initial.",
-        "interactionHint": "Ajoutez des éléments optiques depuis le carrousel et disposez-les sur le banc pour tracer les rayons lumineux à travers votre montage."
+        "interactionHint": "Atteignez le carrousel avec la touche Tab et appuyez sur Entrée pour ajouter un composant, ou faites-le glisser sur le banc. Disposez ensuite les éléments pour tracer les rayons lumineux."
       }
     },
     "common": {
       "acquireDetector": "Acquérir la mesure du détecteur",
       "elementProperties": "Propriétés de l’élément",
-      "rotateElement": "Faire pivoter l’élément",
-      "firstSurfaceCurvature": "Régler la courbure de la première surface",
-      "secondSurfaceCurvature": "Régler la courbure de la deuxième surface",
       "observerRadius": "Régler le rayon de l’observateur",
       "moveDetectorChart": "Déplacer le graphique du détecteur",
       "wavelength": "Longueur d’onde (nm)",
@@ -222,11 +219,31 @@
       "closeEditPanel": "Fermer le panneau d'édition",
       "deleteElement": "Supprimer l'élément sélectionné",
       "closeInfoDialog": "Fermer la boîte d'aide",
-      "carouselPage": "Parcourir les composants",
+      "previousComponents": "Composants précédents",
+      "nextComponents": "Composants suivants",
+      "addComponentPattern": "Ajouter : {{name}}",
+      "addComponentHelp": "Ajoute le composant au centre du banc.",
       "resetAll": "Tout réinitialiser",
-      "dragHandle": "Poignée de glissement",
+      "handlePattern": "{{name}} : {{purpose}}",
+      "handles": {
+        "firstEnd": "première extrémité",
+        "secondEnd": "deuxième extrémité",
+        "firstOpeningEdge": "premier bord de l’ouverture",
+        "secondOpeningEdge": "deuxième bord de l’ouverture",
+        "curvature": "courbure",
+        "firstSurfaceCurvature": "courbure de la première surface",
+        "secondSurfaceCurvature": "courbure de la deuxième surface",
+        "direction": "direction",
+        "spread": "étendue angulaire",
+        "center": "centre",
+        "radius": "rayon",
+        "rotation": "rotation",
+        "sizeCornerPattern": "taille, sommet {{number}}",
+        "cornerPattern": "sommet {{number}}",
+        "controlPointPattern": "point de contrôle {{number}}"
+      },
       "dragHandleHelp": "Utilisez les flèches du clavier pour ajuster.",
-      "dragBody": "Déplacer l’élément",
+      "moveElementPattern": "Déplacer : {{name}}",
       "dragBodyHelp": "Utilisez les flèches du clavier pour déplacer.",
       "observerHelp": "Utilisez les flèches du clavier pour déplacer l’observateur.",
       "currentDetailsPattern": "Éléments optiques sur le banc : {{count}}. {{selection}}",

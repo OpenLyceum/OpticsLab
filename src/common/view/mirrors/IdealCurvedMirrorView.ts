@@ -54,7 +54,7 @@ export class IdealCurvedMirrorView extends BaseOpticalElementView {
     tandem: Tandem,
     viewOptions: ViewOptionsModel,
   ) {
-    super();
+    super(mirror);
     this.mirror = mirror;
     this.modelViewTransform = modelViewTransform;
 
@@ -89,6 +89,7 @@ export class IdealCurvedMirrorView extends BaseOpticalElementView {
       modelViewTransform,
       tandem.createTandem("handle1DragListener"),
       viewOptions.handlesVisibleProperty,
+      "firstEnd",
     );
     this.handle2 = makeEndpointHandle(
       () => mirror.p2,
@@ -99,6 +100,7 @@ export class IdealCurvedMirrorView extends BaseOpticalElementView {
       modelViewTransform,
       tandem.createTandem("handle2DragListener"),
       viewOptions.handlesVisibleProperty,
+      "secondEnd",
     );
 
     this.addChild(this.linePath);
@@ -216,8 +218,6 @@ export class IdealCurvedMirrorView extends BaseOpticalElementView {
       this.focalMarker1.shape = null;
       this.focalMarker2.shape = null;
     }
-
-    this.rebuildEmitter.emit();
   }
 }
 

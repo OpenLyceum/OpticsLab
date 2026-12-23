@@ -8,9 +8,24 @@
 import type { Node } from "scenerystack/scenery";
 import type { SignConvention } from "../../../preferences/OpticsLabPreferencesModel.js";
 
+/** One control and the callback that shows the element's current value in it. */
+export type EditControl = { control: Node; refresh: () => void };
+
+/** Collect an element's controls, in display order, into the form the edit panel uses. */
+export function toEditControlsResult(...editControls: EditControl[]): EditControlsResult {
+  return {
+    controls: editControls.map(({ control }) => control),
+    refreshCallback: () => {
+      for (const { refresh } of editControls) {
+        refresh();
+      }
+    },
+  };
+}
+
 export type EditControlsResult = {
   controls: Node[];
-  /** Called by EditContainerNode.refresh() to sync controls after a geometry drag. */
+  /** Called by EditContainerNode.refresh() to sync controls after a drag, an undo or a redo. */
   refreshCallback: (() => void) | null;
 };
 

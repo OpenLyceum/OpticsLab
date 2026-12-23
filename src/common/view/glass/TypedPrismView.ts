@@ -17,7 +17,6 @@ import { Shape } from "scenerystack/kite";
 import type { ModelViewTransform2 } from "scenerystack/phetcommon";
 import { Circle, Path, RichDragListener } from "scenerystack/scenery";
 import { Tandem } from "scenerystack/tandem";
-import { StringManager } from "../../../i18n/StringManager.js";
 import OpticsLabColors from "../../../OpticsLabColors.js";
 import {
   DOVE_MIN_TOP_FACE_M,
@@ -35,7 +34,7 @@ import {
 } from "../../../OpticsLabConstants.js";
 import OpticsLabNamespace from "../../../OpticsLabNamespace.js";
 import type { Glass } from "../../model/glass/Glass.js";
-import { createDragHistoryHooks, createHandle } from "../ViewHelpers.js";
+import { createDragHistoryHooks, createHandle, nameHandle } from "../ViewHelpers.js";
 import type { ViewOptionsModel } from "../ViewOptionsModel.js";
 import { GlassView } from "./GlassView.js";
 
@@ -82,7 +81,11 @@ export class TypedPrismView extends GlassView {
       if (!vert) {
         continue;
       }
-      const handle = createHandle({ x: vert.x, y: vert.y }, modelViewTransform, this.handlesVisibleProperty);
+      const handle = createHandle({ x: vert.x, y: vert.y }, modelViewTransform, this.handlesVisibleProperty, {
+        view: this,
+        purpose: "sizeCornerPattern",
+        number: i + 1,
+      });
       if (wh !== null) {
         this.attachWidthHeightDrag(handle, i, wh, isDove);
       } else {
@@ -107,8 +110,8 @@ export class TypedPrismView extends GlassView {
       tagName: "div",
       focusable: true,
       focusHighlight: Shape.circle(0, 0, ROTATION_HANDLE_RADIUS + 5),
-      accessibleName: StringManager.getInstance().getCommonA11yStrings().rotateElementStringProperty,
     });
+    nameHandle(this.rotationHandle, { view: this, purpose: "rotation" });
     this.addChild(this.rotationHandle);
 
     this.rotationIndicator = new Path(null, {
@@ -148,63 +151,13 @@ export class TypedPrismView extends GlassView {
   // Drag wiring
   // ═══════════════════════════════════════════════════════════════════════════
 
-  /** Flatten the prism geometry (path points + width/height/rotation) into a snapshot for undo. */
-  private capturePrismState(): number[] {
-    const values: number[] = [];
-    for (const p of this.glass.path) {
-      values.push(p.x, p.y);
-    }
-    if (hasWidthHeight(this.glass)) {
-      values.push(this.glass.width, this.glass.height, this.glass.rotation);
-    }
-    return values;
-  }
-
-  /** Restore a snapshot produced by capturePrismState() and refresh the view. */
-  private restorePrismState(values: number[]): void {
-    const path = this.glass.path;
-    for (let i = 0; i < path.length; i++) {
-      const p = path[i];
-      const x = values[2 * i];
-      const y = values[2 * i + 1];
-      if (p && x !== undefined && y !== undefined) {
-        p.x = x;
-        p.y = y;
-      }
-    }
-    if (hasWidthHeight(this.glass)) {
-      const o = path.length * 2;
-      const w = values[o];
-      const h = values[o + 1];
-      const r = values[o + 2];
-      // Assign the fields directly — the path coordinates above already hold
-      // the exact restored shape, so recomputing via setWidth/setHeight would
-      // discard them.
-      if (w !== undefined) {
-        this.glass.width = w;
-      }
-      if (h !== undefined) {
-        this.glass.height = h;
-      }
-      if (r !== undefined) {
-        this.glass.rotation = r;
-      }
-    }
-    this.rebuild();
-  }
-
   /**
    * Scale drag: dragging the handle at vertexIndex moves that vertex radially,
    * and ALL other vertices are scaled by the same ratio so the prism shape is
    * preserved.
    */
   private attachScaleDrag(handle: Circle, vertexIndex: number): void {
-    const historyHooks = createDragHistoryHooks(
-      "Resize prism",
-      this,
-      (view) => view.capturePrismState(),
-      (view, values) => view.restorePrismState(values),
-    );
+    const historyHooks = createDragHistoryHooks("Resize prism", this.glass);
     const drag = new RichDragListener({
       tandem: this.glassTandem.createTandem(`scaleDragListener${vertexIndex}`),
       transform: this.modelViewTransform,
@@ -262,12 +215,7 @@ export class TypedPrismView extends GlassView {
    * faces keep a minimum positive width (width − height ≥ DOVE_MIN_TOP_FACE).
    */
   private attachWidthHeightDrag(handle: Circle, vertexIndex: number, wh: WidthHeightGlass, isDove: boolean): void {
-    const historyHooks = createDragHistoryHooks(
-      "Resize prism",
-      this,
-      (view) => view.capturePrismState(),
-      (view, values) => view.restorePrismState(values),
-    );
+    const historyHooks = createDragHistoryHooks("Resize prism", this.glass);
     const drag = new RichDragListener({
       tandem: this.glassTandem.createTandem(`widthHeightDragListener${vertexIndex}`),
       transform: this.modelViewTransform,
@@ -340,12 +288,7 @@ export class TypedPrismView extends GlassView {
    * about its centroid.
    */
   private attachRotationDrag(): void {
-    const historyHooks = createDragHistoryHooks(
-      "Rotate prism",
-      this,
-      (view) => view.capturePrismState(),
-      (view, values) => view.restorePrismState(values),
-    );
+    const historyHooks = createDragHistoryHooks("Rotate prism", this.glass);
     const drag = new RichDragListener({
       tandem: this.glassTandem.createTandem("rotationDragListener"),
       transform: this.modelViewTransform,

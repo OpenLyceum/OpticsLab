@@ -119,7 +119,7 @@ import { SegmentMirrorView } from "./mirrors/SegmentMirrorView.js";
 import type { ViewOptionsModel } from "./ViewOptionsModel.js";
 
 /** The view type: a Node that also exposes its body-drag listener. */
-export type OpticalElementView = Node & { readonly bodyDragListener: RichDragListener };
+export type OpticalElementView = Node & { readonly bodyDragListener: RichDragListener; focusBody(): void };
 
 /** Per-element descriptor used by the registry. */
 interface ElementDescriptor {

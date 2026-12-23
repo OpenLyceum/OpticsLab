@@ -75,6 +75,11 @@ Actual specs:
 - `tests/memory-leak.test.ts` — WeakRef / GC dispose regression
 - `tests/physics-invariants.test.ts` — exit refraction, grating truncation, fiber bend loss
 - `tests/review-regressions.test.ts` — ideal-lens sign, deserialization, arc bounds, source ids
+- `tests/touching-glass.test.ts` — glass in contact, thin gaps, fibre acceptance
+- `tests/undo-redo.test.ts` — undo across delete and restore, screen reset
+- `tests/preset-scenes.test.ts` — presets show what their names say
+- `tests/common/view/edit-controls.test.ts` — slider sweeps and undo steps
+- `tests/browser/*.spec.ts` — Playwright keyboard specs (`npm run test:browser`)
 - `tests/fuzz/fuzz.spec.ts` — Playwright smoke (not part of `npm test`)
 
 Run `npm test`. CI runs the suite when a `test` script is present.
